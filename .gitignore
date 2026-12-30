@@ -1,0 +1,34 @@
+# 运行数据（含账号/会话/播放源密码，切勿提交）
+data.json
+index.json
+*-cache.json
+lyrics-cache/
+covers-cache/
+backups/
+data/
+
+# 媒体文件（只保留占位）
+music/*
+!music/.gitkeep
+books/*
+!books/.gitkeep
+
+__pycache__/
+*.pyc
+*.bak
+*.tmp
+.DS_Store
+
+
+
+
+
+
+
+
+
+
+
+
+
+
