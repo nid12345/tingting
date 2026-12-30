@@ -1,0 +1,16 @@
+services:
+  tingting:
+    build: .
+    container_name: tingting
+    restart: unless-stopped
+    ports:
+      - "28884:28884"
+    environment:
+      MUSIC_DIR: /music
+      BOOKS_DIR: /books
+      # LYRICSD: http://host.docker.internal:28883
+    volumes:
+      - ./music:/music:ro
+      - ./books:/books:ro
+      # 运行数据（data.json 等）持久化，见 README 安全说明
+      - ./data:/app/data

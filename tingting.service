@@ -1,0 +1,17 @@
+[Unit]
+Description=TingTing music/podcast/audiobook player
+After=network.target
+
+[Service]
+Type=simple
+User=tingting
+WorkingDirectory=/opt/tingting
+Environment=MUSIC_DIR=/data/music
+Environment=BOOKS_DIR=/data/books
+Environment=PORT=28884
+ExecStart=/usr/bin/python3 /opt/tingting/server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
