@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>听听</title>
-<link rel="manifest" href="/manifest.webmanifest?v=0.1.0">
+<link rel="manifest" href="/manifest.webmanifest?v=0.2.0">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3214,7 +3214,7 @@ body{touch-action:manipulation}
 #altPlayer .wrap{width:100%;min-width:0}
 #altPlayer img.big,#altPlayer .altCover.big{max-width:100%}
 #auth .logo{overflow:hidden}#auth .logo img{width:100%;height:100%;display:block;object-fit:cover}
-</style><link rel="stylesheet" href="/alt.css?v=0.1.0"><style>/* v20261230-2080 全局黑白主色同步:登录/注册此前漏改钢青,连同侧栏品牌、开关、默认占位一并中性黑白灰;封面取色/播客紫/有声书橙/收藏与报错语义色保留 */
+</style><link rel="stylesheet" href="/alt.css?v=0.2.0"><style>/* v20261230-2080 全局黑白主色同步:登录/注册此前漏改钢青,连同侧栏品牌、开关、默认占位一并中性黑白灰;封面取色/播客紫/有声书橙/收藏与报错语义色保留 */
 :root{--accent:#f5f5f5;--accentSoft:rgba(255,255,255,.10);--coverAccent:#f5f5f5;--coverAccentSoft:rgba(255,255,255,.16);--coverAccentLine:rgba(255,255,255,.30)}
 .heroCover{background-color:#222;background-image:linear-gradient(145deg,#555,#171717)}
 #authWrap{background:radial-gradient(90% 55% at 50% -12%,rgba(255,255,255,.08),transparent 62%),radial-gradient(70% 45% at 85% 110%,rgba(255,255,255,.04),transparent 60%),linear-gradient(165deg,#111,#050505 70%)!important}
@@ -3248,6 +3248,41 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 .tgl.on{background:#111!important}.tgl.on i{background:#fff!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rgba(0,0,0,.65)!important}
 }
+
+/* 新手引导 v0.2.0 */
+#onboard{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:20px;box-sizing:border-box;background:rgba(10,10,14,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#onboard.show{display:grid}
+.obCard{width:min(680px,100%);max-height:92dvh;overflow:auto;border-radius:28px;padding:30px;box-sizing:border-box;animation:obIn .35s cubic-bezier(.2,.9,.25,1)}
+@keyframes obIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.obTop{display:flex;align-items:center;gap:14px}.obTop img{width:52px;height:52px;border-radius:14px}
+.obTop .t{font-size:24px;font-weight:800}.obTop .s{color:var(--muted);font-size:13.5px;margin-top:2px}
+.obDots{display:flex;gap:7px;margin:20px 0 4px}.obDots i{height:5px;flex:1;border-radius:99px;background:rgba(127,127,140,.30)}
+.obDots i.on{background:var(--text)}
+.obStepLab{color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.08em;margin-top:14px}
+.obH{font-size:27px;font-weight:800;margin:6px 0 8px;line-height:1.25}
+.obP{color:var(--muted);font-size:15px;line-height:1.65;margin:0 0 6px}
+.obGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.obFeat{border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(127,127,140,.08)}
+.obFeat .ic{font-size:24px}.obFeat .t{font-weight:800;margin:8px 0 4px}.obFeat .s{color:var(--muted);font-size:13px;line-height:1.55}
+.obNav{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.obNav .sp{flex:1}
+.obMsg{margin-top:14px;font-size:14px;line-height:1.6;color:var(--muted);word-break:break-all}
+.obMsg.err{color:#ff9d9d}.obMsg.ok{color:#7ee2a8}
+.obPod{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.obPod .pc{text-align:left;border:1px solid var(--line);background:rgba(127,127,140,.08);color:var(--text);border-radius:16px;padding:10px;cursor:pointer}
+.obPod .pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;background:rgba(127,127,140,.2)}
+.obPod .pc .t{font-weight:700;font-size:13.5px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obPod .pc .s{color:var(--muted);font-size:12px;margin-top:2px}
+.obPod .pc.on{outline:2px solid var(--text);outline-offset:-2px}
+.obCode{font-size:26px;font-weight:800;letter-spacing:.12em;text-align:center;padding:20px;border:1px dashed var(--line);border-radius:18px;margin-top:16px;user-select:all}
+.obEmpty{border-radius:24px;padding:30px;margin:18px 0;text-align:left}
+.obEmpty .t{font-size:22px;font-weight:800}.obEmpty .s{color:var(--muted);line-height:1.65;margin-top:8px;font-size:15px}
+#onboard .setCard{margin-top:16px}
+@media (max-width:640px){#onboard{padding:12px}.obCard{padding:20px 18px 14px;border-radius:24px;max-height:94dvh}.obTop img{width:44px;height:44px}.obTop .t{font-size:21px}.obGrid{grid-template-columns:1fr;gap:9px}.obFeat{display:flex;align-items:center;gap:13px;padding:13px 15px}.obFeat .ic{font-size:22px;flex:none}.obFeat .t{margin:0;white-space:nowrap;flex:none}.obFeat .s{flex:1}.obPod{grid-template-columns:repeat(2,1fr)}.obH{font-size:23px}.obNav button{min-height:48px;padding:0 18px}.obNav{bottom:-14px;margin:20px -18px -14px}}
+.obNav{position:sticky;bottom:-30px;margin:24px -30px -30px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(18,18,22,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);z-index:2}
+@media (prefers-color-scheme:light){.obNav{background:rgba(250,250,252,.78)}}
+@media (max-height:500px){.obCard{padding:16px 22px 10px;max-height:94dvh}.obTop img{width:38px;height:38px;border-radius:11px}.obTop .t{font-size:19px}.obTop .s{display:none}.obDots{margin:12px 0 2px}.obStepLab{margin-top:8px}.obH{font-size:22px}.obP{font-size:14px}.obFeat{padding:11px}.obNav{margin-top:14px}}
+@media (prefers-color-scheme:light){#onboard{background:rgba(240,240,244,.55)}.obMsg.ok{color:#14804a}.obMsg.err{color:#c0392b}}
 </style></head><body>
 <div id="bg"></div>
 
@@ -3265,6 +3300,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 <button class="switch" id="aInstall">添加到手机桌面</button>
 </div></div>
 
+<div id="onboard"><div class="obCard glass" id="obCard"></div></div>
 <div id="app">
 <aside id="sidebar">
  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></div><div class="n">音乐</div></div>
@@ -3288,8 +3324,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 <button id="mAdmin" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5h18v3H3zm0 5.5h18v3H3zm0 5.5h12v3H3z"/></svg>管理员后台</button>
 <button id="mHomeCustom"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h10v2H4zm12-2h2v6h-2zM4 11h4v2H4zm6-2h2v6h-2zm4 2h6v2h-6zM4 16h12v2H4zm14-2h2v6h-2z"/></svg>首页自定义</button>
 <button id="mSources" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm0 10h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm2-8.5A1.5 1.5 0 1 0 6 8.5 1.5 1.5 0 0 0 6 5.5Zm0 10A1.5 1.5 0 1 0 6 18.5 1.5 1.5 0 0 0 6 15.5Z"/></svg>播放源编辑</button>
+<button id="mOnboard"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm1 5h-2v6h2V8Zm0 8h-2v2h2v-2Z"/></svg>新手引导</button>
 <button id="mInstall"><svg class="ico" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>添加到桌面</button>
-<button id="mLogout"><svg class="ico" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z"/></svg>退出登录</button><div id="verTag">版本 v0.1.0</div></div>
+<button id="mLogout"><svg class="ico" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z"/></svg>退出登录</button><div id="verTag">版本 v0.2.0</div></div>
 
 <main>
 <div class="tabs" id="tabs">
@@ -3709,6 +3746,7 @@ async function bootInner(){
   $('statTracks').textContent=tracks.length.toLocaleString()+' 首';
   $('statSub').innerHTML='可播 '+playableN.toLocaleString()+' 首<br>无损 '+lossless.toLocaleString()+' 首 · DSF 不可播 '+(tracks.length-playableN)+' 首';
   render();restoreState().then(()=>syncInit());
+  if(me.onboard===false)openOnboard(0);
 }
 let authMode='login';
 function setAuthMode(m){
@@ -3752,6 +3790,7 @@ function openSetPage(v){$('menu').classList.remove('show');view=v;artistSel=albu
  document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.toggle('on',x.dataset.bn==='home'));
  render();window.scrollTo({top:0})}
 $('mHomeCustom').onclick=()=>openSetPage('homeCustom');
+$('mOnboard').onclick=()=>openOnboard(0);
 $('mSources').onclick=()=>{openSetPage('sources');loadSources()};
 function setView(v){
   view=v;artistSel=albumSel=playlistSel=null;
@@ -3838,6 +3877,12 @@ function renderHome(v){
   let html=`<div class="greet"><div class="hi">${greeting()}，${esc(me.user)}</div>
    <div class="sub">根据你的播放习惯推荐 · 原文件无损直出，不转码</div></div>`;
   const sec={};
+  if(!tracks.length){
+    html+=`<div class="obEmpty glass"><div class="t">曲库还是空的</div>
+     <div class="s">添加本地目录、NAS 的 SMB / WebDAV / HTTP 资源，扫描后歌就会出现在这里。也可以先订阅播客、放几本有声书。</div>
+     <div class="btnRow"><button class="btnP" id="emptyAdd">添加音乐资源</button>
+     <button class="btnG" id="emptyGuide">新手引导</button></div></div>`;
+  }
   if(hero){
     sec.hero=`<h2 class="sec">今日推荐<small>每天更新</small></h2>
     <div class="hero glass">
@@ -3905,6 +3950,8 @@ function renderHome(v){
   if(!homeLayout.some(it=>it.show))
     html+='<div class="empty">首页模块全关了，点右上角账号 → 首页自定义打开</div>';
   v.innerHTML=html;
+  if($('emptyAdd'))$('emptyAdd').onclick=()=>openOnboard(1);
+  if($('emptyGuide'))$('emptyGuide').onclick=()=>openOnboard(0);
   if(hero&&$('heroPlay'))$('heroPlay').onclick=()=>{queue=playable(daily);qi=0;play()};
   if($('favPlayAll'))$('favPlayAll').onclick=()=>{queue=playable(home.favorites||[]);qi=0;play()};
   if($('favOpen'))$('favOpen').onclick=()=>{playlistSel={title:'我的收藏',desc:'点爱心收藏的歌 · 存账号',list:(home.favorites||[])};render();window.scrollTo({top:0,behavior:'smooth'})};
@@ -3924,6 +3971,135 @@ function renderHome(v){
     document.querySelectorAll('.tab,.navItem').forEach(x=>x.classList.toggle('on',x.dataset.v==='albums'));
     render();window.scrollTo({top:0,behavior:'smooth'});
   });
+}
+
+
+/* ---------- 新手引导 v0.2.0 ---------- */
+let obStep=0,obPodData=null,obInvite='',obMsg='',obMsgCls='';
+const OB_STEPS=['欢迎','添加音乐','有声书','播客','邀请用户','完成'];
+function openOnboard(step){obStep=step||0;obMsg='';$('menu').classList.remove('show');
+  $('onboard').classList.add('show');renderOnboard()}
+function closeOnboard(){$('onboard').classList.remove('show')}
+async function obFinish(){try{await api('/api/onboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({done:true})})}catch(e){}
+  if(me)me.onboard=true;closeOnboard();await refreshLibrary().catch(()=>{});setView('home')}
+function obShell(inner){
+  return `<div class="obTop"><img src="/tingting-192.png" alt=""><div><div class="t">听听</div>
+   <div class="s">音乐 · 播客 · 有声书</div></div><div class="sp" style="flex:1"></div>
+   <button class="layBtn" id="obClose" aria-label="关闭引导">✕</button></div>
+   <div class="obDots">${OB_STEPS.map((_,i)=>`<i class="${i<=obStep?'on':''}"></i>`).join('')}</div>
+   <div class="obStepLab">第 ${obStep+1} / ${OB_STEPS.length} 步 · ${OB_STEPS[obStep]}</div>${inner}
+   ${obMsg?`<div class="obMsg ${obMsgCls}">${esc(obMsg)}</div>`:''}
+   <div class="obNav">${obStep>0?'<button class="btnG" id="obPrev">上一步</button>':''}
+   <div class="sp"></div>
+   ${obStep<OB_STEPS.length-1?'<button class="btnG" id="obSkip">跳过这步</button>':''}
+   <button class="btnP" id="obNext">${obStep===0?'开始设置':obStep===OB_STEPS.length-1?'开始听歌':'下一步'}</button></div>`;
+}
+function bindObNav(){
+  document.querySelectorAll('#onboard input,#onboard select').forEach(el=>el.onfocus=()=>setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),280));
+  $('obClose').onclick=()=>obFinish();
+  if($('obPrev'))$('obPrev').onclick=()=>{obStep--;obMsg='';renderOnboard()};
+  if($('obSkip'))$('obSkip').onclick=()=>{obStep++;obMsg='';renderOnboard()};
+  $('obNext').onclick=()=>{if(obStep>=OB_STEPS.length-1)obFinish();else{obStep++;obMsg='';renderOnboard()}};
+}
+function obBindSrcForm(cat){
+  const upd=()=>{const t=$('sfType').value;
+    document.querySelectorAll('#onboard [data-sf]').forEach(el=>{
+      el.style.display=el.dataset.sf.split(' ').includes(t)?'':'none'})};
+  if(!$('sfType'))return;
+  $('sfType').onchange=upd;upd();
+  const post=async(path)=>{
+    const body=Object.assign(collectSrcForm(),{category:cat});
+    const r=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return[r,await r.json().catch(()=>({}))]};
+  $('sfTest').onclick=async()=>{obMsg='测试中…';obMsgCls='';renderOnboardKeep();
+    const[r,j]=await post('/api/sources/test');
+    obMsg=r.ok?('✓ '+j.msg):(j.error||'测试失败');obMsgCls=r.ok?'ok':'err';srcEdit=collectSrcForm();renderOnboardKeep()};
+  $('sfSave').onclick=async()=>{
+    const[r,j]=await post('/api/sources/save');
+    if(!r.ok){obMsg=j.error||'保存失败';obMsgCls='err';srcEdit=collectSrcForm();renderOnboardKeep();return}
+    srcEdit=null;obMsg='✓ 已保存，正在扫描合并…扫完会自动出现在曲库里';obMsgCls='ok';
+    renderOnboardKeep();loadSources();pollScan()};
+  if($('sfCancel'))$('sfCancel').onclick=()=>{srcEdit=null;obMsg='';renderOnboard()};
+}
+function renderOnboardKeep(){const vals={};document.querySelectorAll('#onboard input,#onboard select').forEach(el=>{if(el.id)vals[el.id]=el.value});
+  renderOnboard();Object.entries(vals).forEach(([id,v])=>{if($(id))$(id).value=v});
+  const t=$('sfType');if(t)t.dispatchEvent(new Event('change'))}
+async function renderOnboard(){
+  const card=$('obCard');let inner='';
+  if(obStep===0){
+    inner=`<div class="obH">欢迎来到听听，${esc(me?me.user:'')}</div>
+     <p class="obP">几步把你的音乐、播客和有声书接进来，之后手机电脑都能听，进度和收藏跟着账号走。每步都可以跳过，之后在账号菜单里能重新打开这个引导。</p>
+     <div class="obGrid">
+      <div class="obFeat"><div class="ic">🎵</div><div class="t">音乐</div><div class="s">本地目录、NAS 的 SMB / WebDAV / HTTP，原文件无损直出</div></div>
+      <div class="obFeat"><div class="ic">🎙</div><div class="t">播客</div><div class="s">热门节目一键订阅，也能加任意 RSS</div></div>
+      <div class="obFeat"><div class="ic">📚</div><div class="t">有声书</div><div class="s">一个子文件夹一本书，断点续听</div></div>
+     </div>`;
+  }else if(obStep===1){
+    inner=`<div class="obH">添加音乐资源</div>
+     <p class="obP">${tracks.length?`曲库里已经有 ${tracks.length} 首歌了，还可以继续添加更多来源。`:'把歌放在本地音乐目录（歌手 / 专辑 / 歌曲），或者在下面添加 NAS 等来源。'}添加后先「测试连接」，再「保存并扫描」。</p>
+     ${me&&me.admin?srcFormHTML():'<p class="obP">添加资源需要管理员账号，请让站长在「播放源编辑」里添加。</p>'}`;
+  }else if(obStep===2){
+    inner=`<div class="obH">有声书目录</div>
+     <p class="obP">有声书放在默认 books 目录（一个子文件夹一本书，章节按文件名排序），也可以在下面添加一个归类为有声书的来源。</p>
+     ${me&&me.admin?srcFormHTML():'<p class="obP">添加来源需要管理员账号。</p>'}`;
+  }else if(obStep===3){
+    if(!obPodData){inner='<div class="obH">订阅播客</div><p class="obP">正在加载热门节目…</p>';
+      card.innerHTML=obShell(inner);bindObNav();
+      try{obPodData=await(await api('/api/podcasts')).json()}catch(e){obPodData={subs:[],curated:[]}}
+      if(obStep!==3)return;renderOnboard();return}
+    const hot=(obPodData.curated||[]).slice(0,8);
+    inner=`<div class="obH">订阅播客</div>
+     <p class="obP">点一下订阅热门节目，或者粘贴任意播客 RSS 地址。</p>
+     <div class="obPod">${hot.map(c=>{const on=(obPodData.subs||[]).some(s=>s.url===c.url);
+       return `<button class="pc ${on?'on':''}" data-obpod="${esc(c.url)}">
+        ${c.image?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.outerHTML='<div style=\'aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:22px;background:rgba(127,127,140,.25)\'>${esc(c.name.slice(0,2))}</div>'">`:'<img alt="">'}
+        <div class="t">${esc(c.name)}</div><div class="s">${on?'✓ 已订阅':'点按订阅'}</div></button>`}).join('')}</div>
+     <div class="setForm"><div class="full"><label>自定义 RSS 地址</label>
+      <input id="obRss" placeholder="https://example.com/feed.xml" autocomplete="off"></div></div>
+     <div class="btnRow"><button class="btnG" id="obRssGo">订阅这个 RSS</button></div>`;
+  }else if(obStep===4){
+    inner=`<div class="obH">邀请家人朋友</div>
+     <p class="obP">注册需要邀请码。生成一个发给家人，他们注册后收藏和进度各自独立。</p>
+     ${me&&me.admin?(obInvite?`<div class="obCode">${esc(obInvite)}</div>
+       <div class="btnRow"><button class="btnP" id="obCopy">复制邀请码</button>
+       <button class="btnG" id="obInviteGo">再生成一个</button></div>`
+       :'<div class="btnRow"><button class="btnP" id="obInviteGo">生成邀请码</button></div>')
+      :'<p class="obP">生成邀请码需要管理员账号。</p>'}`;
+  }else{
+    inner=`<div class="obH">都设置好了 🎉</div>
+     <p class="obP">曲库 ${tracks.length} 首歌${obPodData&&obPodData.subs&&obPodData.subs.length?` · 已订阅 ${obPodData.subs.length} 档播客`:''}。扫描可能还在后台进行，稍等一下刷新就能看到新歌。之后想改资源，点右上角账号 → 播放源编辑；想重看引导，账号菜单里有「新手引导」。</p>`;
+  }
+  card.innerHTML=obShell(inner);bindObNav();
+  if(obStep===1){srcEdit=srcEdit||null;obBindSrcForm('music')}
+  if(obStep===2){if(!srcEdit)srcEdit={type:'local',name:'有声书',enabled:true};obBindSrcForm('book')}
+  if(obStep===3){
+    document.querySelectorAll('[data-obpod]').forEach(b=>b.onclick=async()=>{
+      const url=b.dataset.obpod;
+      if((obPodData.subs||[]).some(s=>s.url===url))return;
+      b.querySelector('.s').textContent='订阅中…';
+      const r=await api('/api/podcasts/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){obPodData.subs.push(j.show||{url});obMsg='✓ 已订阅';obMsgCls='ok'}
+      else{obMsg=j.error||'订阅失败';obMsgCls='err'}
+      renderOnboard()});
+    $('obRssGo').onclick=async()=>{const url=$('obRss').value.trim();if(!url)return;
+      obMsg='订阅中…';obMsgCls='';renderOnboardKeep();
+      const r=await api('/api/podcasts/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){obPodData.subs.push(j.show||{url});obMsg='✓ 已订阅 '+(j.show?j.show.title:'');obMsgCls='ok'}
+      else{obMsg=j.error||'订阅失败';obMsgCls='err'}
+      renderOnboard()};
+  }
+  if(obStep===4&&$('obInviteGo'))$('obInviteGo').onclick=async()=>{
+    const r=await api('/api/admin/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:30,times:5})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.invite){obInvite=j.invite.code;obMsg='邀请码 30 天内可用 5 次';obMsgCls='ok'}
+    else{obMsg=j.error||'生成失败';obMsgCls='err'}
+    renderOnboard()};
+  if(obStep===4&&$('obCopy'))$('obCopy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(obInvite);obMsg='✓ 已复制';obMsgCls='ok'}
+    catch(e){obMsg='复制失败，长按邀请码手动复制';obMsgCls='err'}
+    renderOnboard()};
 }
 
 /* 首页自定义 + 播放源独立页 v20261230-1630  */
@@ -5278,4 +5454,4 @@ document.addEventListener('webkitfullscreenchange',syncFullBtn);
    v1110 handler above, so Space toggled play twice = did nothing
    and Left/Right seeked 20s instead of 10s on desktop.) */
 </script>
-<script src="/alt.js?v=0.1.0"></script></body></html>
+<script src="/alt.js?v=0.2.0"></script></body></html>

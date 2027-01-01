@@ -1252,6 +1252,7 @@ class H(BaseHTTPRequestHandler):
             name = self.user()
             self.send_json({"user": name, "admin": bool(name and data["users"].get(name, {}).get("admin")),
                             "needSetup": not data["users"], "tracks": len(index["tracks"]),
+                            "onboard": bool(name and data["users"].get(name, {}).get("onboard", True)),
                             "indexTs": index["ts"]}); return
         name = self.need_user()
         if not name: return
@@ -1694,7 +1695,7 @@ class H(BaseHTTPRequestHandler):
             if not name or len(pw) < 4: self.send_json({"error": "用户名/密码太短"}, 400); return
             salt = secrets.token_hex(16)
             with lock:
-                data["users"][name] = {"salt": salt, "hash": hash_pw(pw, salt), "admin": True}
+                data["users"][name] = {"salt": salt, "hash": hash_pw(pw, salt), "admin": True, "onboard": False}
                 save_json(DATA_F, data)
             self.send_json({"ok": True}, extra=self.make_session(name)); return
         if path == "/api/login":
@@ -1720,6 +1721,12 @@ class H(BaseHTTPRequestHandler):
             self.send_json({"ok": True}, extra=self.make_session(name)); return
         name = self.need_user()
         if not name: return
+        if path == "/api/onboard":
+            with lock:
+                if name in data["users"]:
+                    data["users"][name]["onboard"] = bool(b.get("done", True))
+                    save_json(DATA_F, data)
+            self.send_json({"ok": True}); return
         if path == "/api/logout":
             self.send_json({"ok": True}, extra={"Set-Cookie": "msess=; Path=/; Max-Age=0"}); return
         if path == "/api/sync/state":
