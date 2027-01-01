@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>听听</title>
-<link rel="manifest" href="/manifest.webmanifest?v=0.2.0">
+<link rel="manifest" href="/manifest.webmanifest?v=2400">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,8 +10,37 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="听听">
 <link rel="apple-touch-icon" sizes="180x180" href="/tingting-touch-180.png">
-<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-2060.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/tingting-192.png">
+<script>/* 外观模式 v20270101-2400(koh):跟随系统/白天/夜间单钮循环(同看看),设备记忆+账号同步,全局生效 */
+(function(){var KEY='ttAppearance';
+function stored(){try{var v=localStorage.getItem(KEY);return['auto','light','dark'].includes(v)?v:'auto'}catch(e){return'auto'}}
+function resolved(m){return m==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m}
+window.isLightMode=function(){return document.documentElement.dataset.appearance==='light'};
+window.appearanceMode=stored();
+window.applyAppearance=function(mode,opts){opts=opts||{};if(!['auto','light','dark'].includes(mode))mode='auto';
+ window.appearanceMode=mode;var r=resolved(mode),h=document.documentElement;
+ if(opts.animate){h.classList.add('appearanceAnim');clearTimeout(window._apAnimT);window._apAnimT=setTimeout(function(){h.classList.remove('appearanceAnim')},450)}
+ h.dataset.appearance=r;h.dataset.appearanceMode=mode;h.style.colorScheme=r;
+ document.querySelectorAll('meta[name=theme-color]').forEach(function(tc){tc.removeAttribute('media');tc.content=r==='light'?'#f4f4f6':'#0a0a0c'});
+ try{localStorage.setItem(KEY,mode)}catch(e){}
+ var b=document.getElementById('mAppearance');
+ if(b){var lbl={auto:'跟随系统',light:'白天',dark:'夜间'}[mode];
+  b.querySelector('.apLabel').textContent='外观 · '+lbl;
+  b.querySelectorAll('.apIco').forEach(function(s){s.style.display=s.dataset.m===mode?'':'none'});
+  b.title='外观：'+lbl+'（点按切换）';b.setAttribute('aria-label','外观：'+lbl+'，点按切换')}
+ if(opts.sync){fetch('/api/appearance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:mode})}).catch(function(){})}
+ window.dispatchEvent(new CustomEvent('tt-appearance-change',{detail:{mode:mode,resolved:r}}))};
+window.cycleAppearance=function(){var order=['auto','light','dark'];
+ window.applyAppearance(order[(order.indexOf(window.appearanceMode)+1)%3],{animate:true,sync:true})};
+window.applyAppearance(window.appearanceMode);
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){
+ if(window.appearanceMode==='auto')window.applyAppearance('auto',{animate:true})})}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){window.applyAppearance(window.appearanceMode)});
+})();
+</script>
+<style>html.appearanceAnim body,html.appearanceAnim body *:not(img):not(video){transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease!important}
+#mAppearance .apIco{transition:transform .35s ease}#mAppearance:active .apIco{transform:rotate(40deg) scale(.9)}#calSheet{position:fixed;inset:0;z-index:120;display:none;place-items:end center;background:rgba(0,0,0,.35)}#calSheet.open{display:grid}#calCard{width:min(520px,94vw);margin-bottom:calc(18px + env(safe-area-inset-bottom));padding:18px;border-radius:24px}#calVal{min-width:64px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}#fCalBtn{display:grid;place-items:center}#fCalBtn .lineIco{width:21px;height:21px}@media(min-width:1024px){#calSheet{place-items:center}#calCard{margin-bottom:0}}</style>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--accent:#fa2d48;--accentSoft:rgba(250,45,72,.18);--glow:rgba(250,45,72,.42);
@@ -1187,7 +1216,7 @@ body:not(.lyrFocus) #vol{flex:1 1 auto!important;width:auto!important;margin:0!i
 html,body{background:var(--pageBg)!important}
 
 /* ---------- cluster sink to home bar v20261229-2318 ----------
-   note: control cluster (seek/ctrl/vol/bottom icons) down to just
+   koh: control cluster (seek/ctrl/vol/bottom icons) down to just
    above the home-indicator line; cover-mode title/artist sink into
    the empty space just above the seek bar. Standalone webview ends
    above the home strip, so cluster bottom padding goes to ~0 and
@@ -1207,7 +1236,7 @@ html,body{background:var(--pageBg)!important}
 }
 
 /* ---------- cover to top + top melt v20261229-2320 ----------
-   note: cover should reach the top / fade like its bottom edge.
+   koh: cover should reach the top / fade like its bottom edge.
    Cause: grab bar took layout height (safe-area + 10px), so the
    cover started below the status strip; the strip is painted by
    iOS with --pageBg, meeting the cover's hard top edge as a band.
@@ -1227,7 +1256,7 @@ html,body{background:var(--pageBg)!important}
 }
 
 /* ---------- bottom nav lift v20261229-2322 ----------
-   note: menu capsule overlaps home indicator; lift nav + mini
+   koh: menu capsule overlaps home indicator; lift nav + mini
    player together by 14px so home bar sits clear below capsule. */
 @media(max-width:1023px) and (orientation:portrait){
  #bottomNav{bottom:calc(22px + env(safe-area-inset-bottom))!important}
@@ -1237,7 +1266,7 @@ html,body{background:var(--pageBg)!important}
 }
 
 /* ---------- nav sink balance + cover sink v20261229-2327 ----------
-   note: bottom nav+mini player too high after 14px lift; sink 10px
+   koh: bottom nav+mini player too high after 14px lift; sink 10px
    to balance point (capsule just above home bar, no overlap).
    Cover sinks to just above title line: free space goes above the
    cover (margin-top:auto), title keeps its overlap, top empty area
@@ -1253,8 +1282,8 @@ html,body{background:var(--pageBg)!important}
  body:not(.lyrFocus) #titleRow{margin-top:-6dvh!important}
 }
 
-/* ---------- Reference target cover page v20261229-2332 ----------
-   Thought through against the user's target screenshot (390x844):
+/* ---------- Primuse target cover page v20261229-2332 ----------
+   Thought through against koh's target screenshot (390x844):
    cover fills top ~55% edge-to-edge from y=0 (NOT a square card,
    NOT sunk with empty top), bottom ~28% of the cover mask-fades
    into the same cover hugely blurred + darkened behind everything;
@@ -1306,7 +1335,7 @@ html,body{background:var(--pageBg)!important}
  #fullVeil{background:linear-gradient(180deg,rgba(0,0,0,.10) 0,transparent 22%,transparent 46%,rgba(0,0,0,.34) 72%,var(--pageBg) 99%)!important}
 }
 
-/* ---------- layout fixes v20261229-2348: cover untouched ---------- */
+/* ---------- koh fixes v20261229-2348: cover untouched ---------- */
 @keyframes fadeInSoft{from{opacity:0}to{opacity:1}}
 body.lyrFocus #lyrics{animation:fadeInSoft .28s ease}
 body:not(.lyrFocus) #coverWrap{animation:fadeInSoft .28s ease}
@@ -1341,7 +1370,7 @@ body:not(.lyrFocus) #coverWrap{animation:fadeInSoft .28s ease}
 }
 
 /* ---------- fixed control cluster both modes v20261229-2350 ----------
-   note: tapping lyrics moved the buttons below. Cause: cover mode
+   koh: tapping lyrics moved the buttons below. Cause: cover mode
    (body:not(.lyrFocus)) had its own cluster geometry (big play
    88x66/62px icon, vol margin-top:34px, fBottom/fullInner bottom
    padding) while lyrics mode fell back to older generic sizes, so
@@ -1393,8 +1422,8 @@ body:not(.lyrFocus) #coverWrap{animation:fadeInSoft .28s ease}
 }
 
 /* ---------- cluster sink to home bar v20261229-2353 ----------
-   note: cluster still floats well above the home bar. Measured on
-   reference screenshot (393x852): icon glyph bottom y762, home bar top
+   koh: cluster still floats well above the home bar. Measured on
+   his screenshot (393x852): icon glyph bottom y762, home bar top
    y839, gap 77px, while CSS bottom offsets only sum to ~33px.
    Root cause: iOS standalone PWA layout viewport is ~57px shorter
    than the physical screen (status-bar height excluded from
@@ -1402,7 +1431,7 @@ body:not(.lyrFocus) #coverWrap{animation:fadeInSoft .28s ease}
    the whole fixed sheet ends ~57px above the physical bottom.
    Fix portrait: extend #full by env(safe-area-inset-top) so its
    bottom reaches the physical bottom; trim bottom padding 2px.
-   Net shift on the reference phone ~+61px: glyph bottom ~y823, gap to
+   Net shift on koh's phone ~+61px: glyph bottom ~y823, gap to
    home bar ~16px. Both modes share this (unconditional rules,
    body-prefixed to beat cover-mode specificity). On desktop /
    Chrome safe-area-top is 0, layout unchanged. */
@@ -1413,9 +1442,9 @@ body:not(.lyrFocus) #coverWrap{animation:fadeInSoft .28s ease}
 }
 
 /* ---------- bottom icons unclip + same-colour melt v20261229-2356 ----------
-   reference screenshot: volume moved down but bottom icons vanished and
+   koh screenshot: volume moved down but bottom icons vanished and
    an abrupt dark band appeared. The extended sheet's box ends
-   above the physical bottom on the reference iPhone and #full overflow:hidden
+   above the physical bottom on his iPhone and #full overflow:hidden
    clipped the icon row at that edge; below it only solid --pageBg
    showed as a band. Callback 4px, unclip the sheet/inner, and
    extend art+veil 96px past the sheet so the strip under it is
@@ -1431,11 +1460,11 @@ body:not(.lyrFocus) #coverWrap{animation:fadeInSoft .28s ease}
  body #fullVeil{background:linear-gradient(180deg,rgba(0,0,0,.10) 0,transparent 20%,transparent 44%,rgba(0,0,0,.30) 68%,var(--pageBg) 93%)!important}
  body #fBottom{position:relative!important;z-index:2!important}
 }
-/* volume row removed entirely v20261229-2359 (design decision) */
+/* volume row removed entirely v20261229-2359 (koh decision) */
 body #volRow,body:not(.lyrFocus) #volRow,body.lyrFocus #volRow{display:none!important}
 
 /* ---------- liquid glass bottom nav + mini player v20261230-0002 ----------
-   reference (GitHub app): floating liquid-glass capsule, translucent
+   koh reference (GitHub app): floating liquid-glass capsule, translucent
    frosted material letting content glow through, selected item is a
    darker pill inside the capsule with blue icon+label, capsule sits
    just above the home indicator without touching/overlapping it.
@@ -1476,7 +1505,7 @@ body #volRow,body:not(.lyrFocus) #volRow,body.lyrFocus #volRow{display:none!impo
 }
 
 /* ---------- fullscreen bottom icons + no black band v20261230-0004 ----------
-   note: three bottom buttons gone, black transition band back.
+   koh: three bottom buttons gone, black transition band back.
    Cause: sheet height was 100dvh + safe-area-top - 4px, extending the
    bottom-anchored cluster past the physical screen bottom on his
    iPhone (icons clipped off-screen), and veil melted to --pageBg at
@@ -1496,9 +1525,9 @@ body #volRow,body:not(.lyrFocus) #volRow,body.lyrFocus #volRow{display:none!impo
   align-items:center!important;visibility:visible!important;opacity:1!important}
  body.fullOpen #fBottom .fIcon{flex:none!important;width:48px!important;height:44px!important;color:rgba(255,255,255,.92)!important}
 }
-/* mini player progress removed v20261230-0025  */
+/* mini player progress removed v20261230-0025 (koh) */
 #player .seekRow{display:none!important}
-/* real favorites + title sink v20261230-0032  */
+/* real favorites + title sink v20261230-0032 (koh) */
 #fMore{display:none!important}
 #titleRow .t{flex:1;min-width:0}
 #titleRow #fFav{margin-left:auto}
@@ -1506,7 +1535,7 @@ body #volRow,body:not(.lyrFocus) #volRow,body.lyrFocus #volRow{display:none!impo
  body:not(.lyrFocus) #titleRow{margin-top:auto!important}
  body:not(.lyrFocus) #full .seekRow{padding-top:10px!important}
 }
-/* visual alignment sweep v20261230-0036 : one gutter, shared
+/* visual alignment sweep v20261230-0036 (koh): one gutter, shared
    button centerlines, even spacing rhythm across home + player. */
 @media(max-width:1023px) and (orientation:portrait){
  :root{--gutter:24px}
@@ -1540,7 +1569,7 @@ body #volRow,body:not(.lyrFocus) #volRow,body.lyrFocus #volRow{display:none!impo
  .row{padding-left:0!important;padding-right:0!important}
 }
 
-/* transport trio align + bigger, no lossless badge, standard AirPlay v20261230-0040  */
+/* transport trio align + bigger, no lossless badge, standard AirPlay v20261230-0040 (koh) */
 #qBadge{display:none!important}
 @media(max-width:1023px) and (orientation:portrait){
  #full .ctrl{align-items:center!important}
@@ -1552,7 +1581,7 @@ body #volRow,body:not(.lyrFocus) #volRow,body.lyrFocus #volRow{display:none!impo
 }
 body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
 
-/* Apple Music lyrics v20261230-0044, AirPlay bold arcs v20261230-0047 : big bold left-aligned,
+/* Apple Music lyrics v20261230-0044, AirPlay bold arcs v20261230-0047 (koh): big bold left-aligned,
    current line pure white + scaled up, neighbours translucent and
    blurred, farther = blurrier + fainter; smooth scroll anchors the
    current line upper-centre (JS 0.34). Background is the cover at
@@ -1579,7 +1608,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
 @media(min-width:1024px){#lyrics div{font-size:34px!important;padding:13px 0!important}}
 @media(max-height:520px) and (min-width:600px){#lyrics div{font-size:24px!important;padding:8px 0!important}}
 
-/* ---------- unified sheets: queue + edit v20261230-0052  ----------
+/* ---------- unified sheets: queue + edit v20261230-0052 (koh) ----------
    One bottom-drawer system for 播放队列 and 编辑歌曲/歌词 on phones:
    same inset, radius, 24px inner gutter, title/close, frosted dark
    surface, row heights and type scale. Desktop keeps queue popover /
@@ -1630,7 +1659,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
  #editCard{border-radius:32px!important;padding:28px!important}
 }
 
-/* songs page compact head v20261230-0055 : no back button, no big
+/* songs page compact head v20261230-0055 (koh): no back button, no big
    cover on 全部歌曲 - title + play buttons + list only. Artist/album/
    playlist detail keeps back + cover. */
 .songsHead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:14px 0 16px}
@@ -1639,7 +1668,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
 .songsHead .pillRow{margin:0}
 @media(max-width:1023px) and (orientation:portrait){.songsHead .t{font-size:27px}}
 
-/* ---------- landscape overhaul v20261230-0100  ----------
+/* ---------- landscape overhaul v20261230-0100 (koh) ----------
    Portrait is settled; landscape was portrait logic squeezed into
    393px height: cover blew up edge-to-edge and cropped, bottom
    three buttons fell off-screen, sidebar nav buttons had no dark
@@ -1773,8 +1802,8 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
  body.lyrFocus #full .ctrl{grid-row:6!important}
  body.lyrFocus #fBottom{grid-row:7!important}
 }
-/* ---------- landscape lyrics fix v20261230-0112  ----------
-   reference screenshot: left cover blank, edit pen floating on cover
+/* ---------- landscape lyrics fix v20261230-0112 (koh) ----------
+   koh screenshot: left cover blank, edit pen floating on cover
    corner, right side mostly empty. Root causes: old landscape
    block (line ~823) set body.lyrFocus img.big{display:none!important}
    and the v0100 block only re-showed #coverWrap, not the img
@@ -1802,7 +1831,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
  body.lyrFocus #fBottom{height:40px!important;padding-top:2px!important}
 }
 
-/* memory resume + favorites list + red heart v20261230-0120  */
+/* memory resume + favorites list + red heart v20261230-0120 (koh) */
 #fFav.on{color:#ff2d55!important}
 #fFav.on .lineIco path{fill:#ff2d55!important;stroke:#ff2d55!important}
 .song .favHeart{flex:none;color:#ff2d55;font-size:15px;line-height:1}
@@ -1811,7 +1840,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
 .favHead button{flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
 .favHead button:active{transform:scale(.96)}
 
-/* compact queue drawer v20261230-0125 : ~62% height, tighter rows */
+/* compact queue drawer v20261230-0125 (koh): ~62% height, tighter rows */
 .qHead{margin:0 0 8px!important}
 .qHead h3{font-size:17px!important}
 #qClose{width:30px!important;height:30px!important;font-size:13px!important}
@@ -1828,7 +1857,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
  #queue{max-height:82dvh!important;padding:16px!important}
 }
 
-/* true frosted glass sheets v20261230-0130 : queue + edit were
+/* true frosted glass sheets v20261230-0130 (koh): queue + edit were
    ~.93 alpha, so backdrop blur had nothing to show through = solid.
    Drop to ~.42 alpha, stronger blur/saturate/brightness, highlight
    edge; edit overlay goes near-clear so the cover shows through the
@@ -1847,7 +1876,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
 #qClose,.sheetClose{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.22)!important;
  backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%)}
 
-/* perf / heat trim v20261230-0130 : file is 178KB (42KB gzip),
+/* perf / heat trim v20261230-0130 (koh): file is 178KB (42KB gzip),
    heat was GPU: full-screen blur(64px) cover + infinite 26s drift
    repainting it, every lyric line blurred + will-change, stacked
    backdrop blurs. Static bg at blur(40px) looks identical, drift
@@ -1869,7 +1898,7 @@ body #fBottom #fAir .lineIco{width:30px!important;height:30px!important}
 #queueList .song{content-visibility:visible}
 body.perfPaused *,body.perfPaused *::before,body.perfPaused *::after{animation-play-state:paused!important}
 
-/* desktop polish v20261230-0150 : wide layout, phone untouched */
+/* desktop polish v20261230-0150 (koh): wide layout, phone untouched */
 @media(min-width:1024px){
  #app.show{grid-template-columns:264px minmax(0,1fr)}
  #sidebar{padding:34px 22px 26px}
@@ -1895,7 +1924,7 @@ body.perfPaused *,body.perfPaused *::before,body.perfPaused *::after{animation-p
  .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 }
 
-/* desktop fixed split v20261230-0200 : left cover+controls,
+/* desktop fixed split v20261230-0200 (koh): left cover+controls,
    right lyrics always; no separate fullscreen-lyrics mode on desktop.
    Identical geometry with or without .lyrFocus (stale class from
    phone/resize can never switch layout); lyric button hidden. */
@@ -1922,7 +1951,7 @@ body.perfPaused *,body.perfPaused *::before,body.perfPaused *::after{animation-p
  #fLyrBtn{display:none!important}
 }
 
-/* lyrics uniform size + smooth depth v20261230-0945 : every line
+/* lyrics uniform size + smooth depth v20261230-0945 (koh): every line
    the SAME font-size, no scale anywhere (current line was scale(1.07)
    on a smaller 25px .cur, neighbours scaled down). Depth is only
    brightness (opacity) + blur, one monotonic gradient by distance
@@ -1967,7 +1996,7 @@ body.perfPaused *,body.perfPaused *::before,body.perfPaused *::after{animation-p
  body.lyrFocus #lyrics div[data-d],#lyrics div.cur[data-d],
  #lyrics.lyrManual div.cur[data-d]{font-size:26px!important}}
 
-/* swipe-down 60fps v20261230-0958 : finger-follow transform/
+/* swipe-down 60fps v20261230-0958 (koh): finger-follow transform/
    opacity only (compositor), rAF-throttled; backdrop blur of the
    home chrome is suspended while dragging/animating (biggest
    repaint cost), lyric filter transitions paused, body un-fix +
@@ -1985,7 +2014,7 @@ body.fullDragging #app,body.fullAnimating #app{will-change:transform,opacity;tra
 #full{box-shadow:0 -18px 60px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){#full{transition-duration:.01s!important}}
 
-/* open-player smoothness + hero type v20261230-1010 (reference recording):
+/* open-player smoothness + hero type v20261230-1010 (koh recording):
    ghost/jank on open came from competing animations: #player/#bottomNav
    CSS transitions + coverIn keyframes + art crossfade all ran while the
    spring paintFull also drove transform/opacity, and body{position:fixed}
@@ -2007,7 +2036,7 @@ body.fullAnimating #fullArt img,body.fullDragging #fullArt img{
 .heroMeta .s{font-size:13px!important}
 @media(min-width:1024px){.heroMeta .t{font-size:26px!important}}
 
-/* nav selected colour follows cover v20261230-1020 : selected
+/* nav selected colour follows cover v20261230-1020 (koh): selected
    pill/icon/label were hard-coded blue #4da3ff while cover colour only
    drove --glow/--pageBg. --coverAccent is set per-track in
    setAccentFromCover (hue kept, saturation/lightness lifted for
@@ -2026,7 +2055,7 @@ body.fullAnimating #fullArt img,body.fullDragging #fullArt img{
 }
 #bottomNav button,.navItem{transition:background .6s ease,color .6s ease,border-color .6s ease}
 
-/* open flash fix v20261230-1030 (real device, preview smooth):
+/* open flash fix v20261230-1030 (koh real device, preview smooth):
    coverIn/fadeInSoft were suppressed during fullAnimating, so they
    STARTED when the spring landed and the class came off -- cover
    flashed scale(.94)/opacity(.4) after rising. Kill them for good;
@@ -2036,7 +2065,7 @@ body.fullAnimating #fullArt img,body.fullDragging #fullArt img{
 #coverWrap{background:var(--pageBg)}
 #full img.big{background:var(--pageBg)}
 
-/* lightweight transition v20261230-1040 (reference recording): full-height
+/* lightweight transition v20261230-1040 (koh recording): full-height
    sheet spring repainted the blurred art + glass every frame and
    read as abrupt/dropped frames on device. Replace with a short
    fade + 28px rise (compositor only, ~300ms) and a shared-element
@@ -2048,7 +2077,7 @@ body.fullAnimating #app,body.fullDragging #app{will-change:auto}
  margin:0;will-change:transform,opacity;contain:paint}
 @media(prefers-reduced-motion:reduce){#coverFly{display:none}}
 
-/* transition end-hitch + ghost fix v20261230-1060 (reference recording):
+/* transition end-hitch + ghost fix v20261230-1060 (koh recording):
    last-frame stutter = open/close onfinish did everything in one
    frame: body{position:fixed} reflow, fullAnimating removal
    restoring backdrop-blur, inline transition restore re-triggering
@@ -2061,9 +2090,9 @@ body.fullAnimating #app,body.fullDragging #app{will-change:auto}
    the hidden real cover and swaps a frame later. */
 body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer-events:none}
 
-/* ---------- Apple Music desktop v20261230-1100  ----------
+/* ---------- Apple Music desktop v20261230-1100 (koh) ----------
    Desktop only (>=1024px wide AND >520px tall, so phone landscape
-   keeps its own layout; phone portrait untouched). Fixes the user's
+   keeps its own layout; phone portrait untouched). Fixes koh's
    screenshot: #coverWrap was painted var(--pageBg) across the whole
    left column while the square cover was narrower (46dvh), leaving
    a dark rectangle behind the art; artist line could clip because
@@ -2238,7 +2267,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  .grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important}
 }
 
-/* desktop perf for older Mac v20261230-1100 (fan noise):
+/* desktop perf for 2015 Mac v20261230-1100 (koh fan noise):
    static small-blur art background, cheaper backdrop, lyric filter
    capped, transform/opacity-only motion. Desktop only. */
 @media(min-width:1024px) and (min-height:521px){
@@ -2260,7 +2289,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
   filter:blur(26px) saturate(165%) brightness(.56) contrast(1.03)!important;
   transform:scale(1.12)!important;transition:opacity .7s ease!important;
   animation:none!important;will-change:auto!important}
- #lyrics div{transition:filter .35s ease,opacity .35s ease,color .35s ease!important;
+ #lyrics div{transition:opacity .35s ease,color .35s ease!important;
   will-change:auto!important}
  #lyrics div[data-d="1"]{filter:blur(.5px)!important}
  #lyrics div[data-d="2"]{filter:blur(1.1px)!important}
@@ -2274,7 +2303,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  .song{content-visibility:auto!important;contain-intrinsic-size:auto 62px!important}
 }
 
-/* ---------- desktop now-playing fixes v20261230-1110  ----------
+/* ---------- desktop now-playing fixes v20261230-1110 (koh) ----------
    Desktop only (>=1024px AND >520px tall); phone portrait/landscape
    untouched. 1) Left column width now derives from viewport height
    (clamp 340..500, 100dvh-372) and the cover fills it exactly, so
@@ -2321,7 +2350,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  #full .ctrl{margin-top:6px!important}
  #fBottom{margin-top:10px!important}
 }
-/* shortcut toast/help v20261230-1120  */
+/* shortcut toast/help v20261230-1120 (koh) */
 #kbdToast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,8px);z-index:70;
  padding:10px 18px;border-radius:99px;background:rgba(28,28,34,.92);color:#fff;
  font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;
@@ -2339,7 +2368,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
 #kbdHelp td:first-child{width:118px;color:#fff;font-weight:650;white-space:nowrap}
 #kbdHelp .hint{margin-top:14px;font-size:12.5px;color:rgba(245,245,247,.5)}
 
-/* desktop bottom row three icons v20261230-1210 : on the reference Mac
+/* desktop bottom row three icons v20261230-1210 (koh): on his Mac
    only house + queue showed, ends apart, middle empty — desktop CSS
    hid the lyrics button and JS hides AirPlay when the browser has
    no webkitShowPlaybackTargetPicker (Chrome). Desktop row is now
@@ -2368,7 +2397,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  body #fBottom>.fIcon:hover{color:#fff!important}
  /* narrow Mac window: coverWrap transparent on computers */
  body #coverWrap{background:transparent!important}
- /* cover-to-background blend : desktop inherited the phone
+ /* cover-to-background blend (koh): desktop inherited the phone
     veil that melts to solid --pageBg below 58% height, so under the
     cover sat an obvious near-black base with a visible transition
     band. Desktop has no home-bar strip to match, so drop the solid
@@ -2383,7 +2412,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
   inset 0 0 0 1px rgba(255,255,255,.14)!important}
 }
 
-/* desktop bottom row swap + left queue drawer v20261230-1220 :
+/* desktop bottom row swap + left queue drawer v20261230-1220 (koh):
    left/right buttons swapped — queue left, house right — and the
    middle lyrics button removed on desktop (lyrics are always shown
    in the right column; it did nothing useful — L key still
@@ -2403,7 +2432,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  body #coverWrap{background:transparent!important}
 }
 
-/* desktop left queue button invisible fix v20261230-1225 :
+/* desktop left queue button invisible fix v20261230-1225 (koh):
    v1220 set explicit grid-column on queue(1)/home(2) but no
    grid-row. DOM order is home first, so home took row1/col2 and
    sparse auto-placement pushed queue (col1, behind the cursor)
@@ -2430,7 +2459,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  body.fullOpen #fBottom>#fLyrBtn,body.fullOpen #fBottom>#fAir{display:none!important}
 }
 
-/* desktop lyrics/left-column isolation v20261230-1240 :
+/* desktop lyrics/left-column isolation v20261230-1240 (koh):
    explicit grid placement + stacking so the lyrics layer can
    never cover the left column or its bottom buttons (previously
    both relied on auto-placement and DOM order). Left column is
@@ -2450,7 +2479,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  body #fBottom{position:relative!important;z-index:3!important}
 }
 
-/* desktop left column fit + bottom row always visible v20261230-1240 :
+/* desktop left column fit + bottom row always visible v20261230-1240 (koh):
    "看不到左边 / 歌词把左边挡住" measured across window sizes: the
    left column content was taller than the column (cover = column
    width, width from a height formula that ignored title/seek/ctrl/
@@ -2513,7 +2542,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  #full .ctrl{margin-top:8px!important}
  /* control cluster must fit the column: fixed 52/84px buttons +
     26px gaps = ~396px min, wider than a short window's column, so
-    the moon button overflowed right under the lyrics (the user's
+    the moon button overflowed right under the lyrics (koh's
     screenshot). Buttons share the column width instead. */
  body #full .ctrl{width:100%!important;gap:0!important;
   justify-content:space-between!important;box-sizing:border-box!important}
@@ -2540,7 +2569,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
   width:auto!important;height:48px!important;padding:0 2px!important}
 }
 
-/* desktop lyrics shift right v20261230-1250 : lyrics sat too
+/* desktop lyrics shift right v20261230-1250 (koh): lyrics sat too
    close to the left column (moon button read as covered). Widen
    the column gap and add left padding inside the lyrics track so
    the whole lyric block moves right, clear of the controls.
@@ -2555,7 +2584,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
 }
 
 /* desktop home bar mode+sleep, queue drawer follows its button
-   v20261230-1260 : home bottom bar had separate shuffle +
+   v20261230-1260 (koh): home bottom bar had separate shuffle +
    repeat buttons; merge into ONE play-mode button left of prev
    and a sleep button right of next, same as Now Playing cluster
    (mode/prev/play/next/sleep), queue stays far right. Queue
@@ -2583,13 +2612,13 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
   transform:none!important;box-sizing:border-box!important}
 }
 
-/* desktop lyrics smooth blur gradient v20261230-1270 :
+/* desktop lyrics smooth blur gradient v20261230-1270 (koh):
    v1100 perf cap set filter:none at distance>=4, so far lines
    turned sharp again after blurred near lines -- a visible
    step (blurred / clear / blurred reading down the column),
    same fault fixed on phone in v0945. Desktop now monotonic:
    blur 0 -> 3px and opacity 1 -> .18 by distance, capped at
-   3px for the older Mac. Manual-scroll focus slightly clearer,
+   3px for the 2015 Mac. Manual-scroll focus slightly clearer,
    also monotonic. Computers only; phone untouched. */
 @media(min-width:1024px) and (pointer:fine){
  #lyrics div[data-d="0"]{filter:blur(0)!important;opacity:1!important}
@@ -2609,7 +2638,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  #lyrics.lyrManual div[data-d="6"]{filter:blur(2.4px)!important;opacity:.20!important}
 }
 
-/* desktop lyrics/tag edit entry v20261230-1280 : phone has
+/* desktop lyrics/tag edit entry v20261230-1280 (koh): phone has
    the pencil in the full-player top bar, desktop hid #fTop and
    the home-bar cEdit, so no edit entry at all. Desktop now:
    pencil in the title row next to the heart (Now Playing) and
@@ -2632,7 +2661,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  body.isAdmin #player .ctrl button.cEdit svg{width:21px!important;height:21px!important}
 }
 
-/* desktop edit dialog v20261230-1290/1295 : true frosted
+/* desktop edit dialog v20261230-1290/1295 (koh): true frosted
    glass, centred window sized to content (620px, not oversized), sticky cancel/save footer, click
    outside (existing) + Esc dismiss. Phone sheet unchanged
    except the footer buttons now sit together at the end. */
@@ -2669,7 +2698,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  #player .ctrl .big{width:44px!important;height:44px!important}
 }
 
-/* desktop sheets = phone frosted glass v20261230-1305 :
+/* desktop sheets = phone frosted glass v20261230-1305 (koh):
    desktop perf block had queue/edit/menu at .94 alpha + blur14
    (near-solid); phone true-frosted is ~.42 alpha gradient +
    blur24 saturate180 brightness1.10 + highlight edge. Match it
@@ -2687,7 +2716,7 @@ body.fullOpen #bottomNav{transform:translateY(24px) scale(.96);opacity:0;pointer
  #editCard .editFoot{background:linear-gradient(180deg,rgba(28,28,38,0),rgba(28,28,38,.58) 34%)!important}
 }
 
-/* desktop fullscreen v20261230-1325 : true fullscreen button
+/* desktop fullscreen v20261230-1325 (koh): true fullscreen button
    (requestFullscreen hides the browser chrome), Esc exits natively.
    Desktop only (pointer:fine); phone layout untouched. */
 #topFullBtn,#fFullBtn{display:none}
@@ -2712,7 +2741,7 @@ html:-webkit-full-screen{background:#000}
  #fFullBtn .lineIco{width:23px!important;height:23px!important}
 }
 
-/* desktop perf tier2 for older Mac v20261230-1340 (animation
+/* desktop perf tier2 for 2015 Mac v20261230-1340 (koh animation
    jank; preview smooth because sample data/small art, real machine
    has full-size covers + 1224 rows + stacked glass). Costs cut:
    full-screen art blur 26->14, backdrop 12-24 -> 8-12 (alpha up
@@ -2763,8 +2792,8 @@ html:-webkit-full-screen{background:#000}
  .card:hover,.plCard:hover{transform:translateY(-2px)}
 }
 
-/* desktop home<->player transition v20261230-1400 ( only the
-   switch still janks on the older Mac). The sheet is a full-viewport
+/* desktop home<->player transition v20261230-1400 (koh: only the
+   switch still janks on the 2015 Mac). The sheet is a full-viewport
    layer (blurred art + filtered lyrics + big cover) fading/rising
    over a home layer with its own backdrop-blur chrome + animated EQ
    bars, so the compositor had to raster/composite both every frame,
@@ -2790,7 +2819,7 @@ html:-webkit-full-screen{background:#000}
  #lyrics{scroll-behavior:auto!important}
 }
 
-/* fixed card spacing + ellipsis v20261230-1400 (, all three
+/* fixed card spacing + ellipsis v20261230-1400 (koh, all three
    form factors): album/cover cards keep a fixed width and a fixed
    gap between neighbours; a long title/subtitle truncates with an
    ellipsis inside the card and can never stretch the card (the
@@ -2827,7 +2856,7 @@ html:-webkit-full-screen{background:#000}
 .lyrCal{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lyrCal button{min-height:42px!important;padding:0 14px!important;font-variant-numeric:tabular-nums}
 #eCalVal{min-width:64px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
-/* compact account menu v20261230-1440  */
+/* compact account menu v20261230-1440 (koh) */
 .menu{min-width:0!important;width:212px!important;padding:6px!important;border-radius:18px!important}
 .menu .who{padding:8px 10px 6px!important}
 .menu .who .n{font-size:15px!important}
@@ -2865,7 +2894,7 @@ body.authOpen #app,body.authOpen #bottomNav,body.authOpen #player,body.authOpen 
 #auth .switch{font-size:14px;color:#c7c7cc!important}
 #authHint{font-size:12.5px;color:#8e8e93}
 
-/* v1520 graphite + cold gray + muted steel-cyan ( too red/low) */
+/* v1520 graphite + cold gray + muted steel-cyan (koh: too red/low) */
 #authWrap{background:radial-gradient(90% 55% at 50% -12%,rgba(96,145,175,.17),transparent 62%),radial-gradient(70% 45% at 85% 110%,rgba(96,145,175,.07),transparent 60%),linear-gradient(165deg,#101318,#0a0c0f 70%)}
 #auth{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(21,25,31,.58));backdrop-filter:blur(26px) saturate(150%) brightness(1.06);-webkit-backdrop-filter:blur(26px) saturate(150%) brightness(1.06);border:1px solid rgba(168,190,205,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 32px 80px rgba(0,0,0,.5)}
 #auth .logo,#sidebar .brand .logo{background:linear-gradient(155deg,#2b333c,#161b21 70%)!important;border:1px solid rgba(168,190,205,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px rgba(0,0,0,.4)!important}
@@ -2884,14 +2913,14 @@ body.authOpen #app,body.authOpen #bottomNav,body.authOpen #player,body.authOpen 
 #authHint{color:#7d8791}
 #auth .err{color:#e0a49c}
 
-/* v1560: landscape island side closer  -- full env() inset
+/* v1560: landscape island side closer (koh) -- full env() inset
    (59px) + base gutters wasted space; the island only reaches
    ~48px from the edge and base gutters are 16-36px, so half the
    inset still clears it. Non-island side stays zeroed (v1550). */
 :root{--sal:calc(env(safe-area-inset-left,0px)*.5);--sar:calc(env(safe-area-inset-right,0px)*.5)}
 html[data-island="left"]{--sar:0px}
 html[data-island="right"]{--sal:0px}
-/* v1540 safe area: Dynamic Island clear in portrait + landscape  */
+/* v1540 safe area: Dynamic Island clear in portrait + landscape (koh) */
 #authWrap{padding:calc(20px + env(safe-area-inset-top,0px)) calc(20px + var(--sar)) calc(20px + env(safe-area-inset-bottom,0px)) calc(20px + var(--sal))!important}
 @media(max-width:1023px){.menu{right:calc(16px + var(--sar))!important}}
 @media(max-height:520px) and (min-width:600px) and (orientation:landscape){
@@ -2921,7 +2950,7 @@ html[data-island="right"]{--sal:0px}
  html[data-island="left"] #player{left:calc(98px + var(--sal))!important}
 }
 
-/* v1570: h-scroll rows bleed to the screen edge (, all three
+/* v1570: h-scroll rows bleed to the screen edge (koh, all three
    form factors) -- the row box extends past main's gutter to the
    viewport edge so cards scroll under the edge instead of being
    clipped at an inner boundary; first/last card still rest at the
@@ -2951,11 +2980,32 @@ main .row::after{content:"";flex:0 0 calc(var(--rowPadR) - var(--rowGap))}
  main .row{--rowPadL:calc(40px + max(0px,(100vw - 260px - 1360px)/2));
   --rowPadR:calc(40px + max(0px,(100vw - 260px - 1360px)/2))}
 }
+/* v20270101-1400 歌词模糊梯度恢复+背景强预模糊(koh):降耗版桌面去filter过渡、
+   预模糊96px/blur9细节透出画面乱。恢复单调梯度(切句时过渡,合成层绘制,
+   不每帧全屏算),背景预渲染小图强模糊只剩色调。三端含弱电脑。 */
+#lyrics{contain:paint}
+#lyrics div[data-d]{transition:filter .55s ease,opacity .55s ease,color .55s ease!important;backface-visibility:hidden}
+#lyrics div[data-d="0"]{filter:blur(0)!important;opacity:1!important}
+#lyrics div[data-d="1"]{filter:blur(.7px)!important;opacity:.70!important}
+#lyrics div[data-d="2"]{filter:blur(1.5px)!important;opacity:.54!important}
+#lyrics div[data-d="3"]{filter:blur(2.4px)!important;opacity:.41!important}
+#lyrics div[data-d="4"]{filter:blur(3.4px)!important;opacity:.31!important}
+#lyrics div[data-d="5"]{filter:blur(4.5px)!important;opacity:.23!important}
+#lyrics div[data-d="6"]{filter:blur(5.6px)!important;opacity:.16!important}
+#lyrics div[data-i]:not([data-d]){filter:blur(3.4px)!important;opacity:.31!important}
+#lyrics.lyrManual div[data-d="1"]{filter:blur(.6px)!important;opacity:.74!important}
+#lyrics.lyrManual div[data-d="2"]{filter:blur(1.2px)!important;opacity:.58!important}
+#lyrics.lyrManual div[data-d="3"]{filter:blur(2px)!important;opacity:.45!important}
+#lyrics.lyrManual div[data-d="4"]{filter:blur(2.9px)!important;opacity:.34!important}
+#lyrics.lyrManual div[data-d="5"]{filter:blur(3.9px)!important;opacity:.26!important}
+#lyrics.lyrManual div[data-d="6"]{filter:blur(4.8px)!important;opacity:.19!important}
+#fullArt{contain:paint}
+#fullArt img.pre{filter:saturate(165%) brightness(.55) contrast(1.03)!important;transform:scale(1.15)!important;will-change:auto!important}
 </style><script>(function(){function upd(){var side='';if(!/iPhone|iPad|iPod/.test(navigator.userAgent)){delete document.documentElement.dataset.island;return;}try{var t=screen.orientation&&screen.orientation.type;if(t==='landscape-primary')side='left';else if(t==='landscape-secondary')side='right';}catch(e){}if(!side&&typeof window.orientation==='number'){if(window.orientation===90)side='left';else if(window.orientation===-90)side='right';}if(side)document.documentElement.dataset.island=side;else delete document.documentElement.dataset.island;}upd();addEventListener('orientationchange',function(){upd();setTimeout(upd,60);setTimeout(upd,300);});addEventListener('resize',upd);try{screen.orientation&&screen.orientation.addEventListener('change',upd);}catch(e){}
 function unzoom(){try{if(window.visualViewport&&visualViewport.scale>1.01){var m=document.querySelector('meta[name=viewport]');if(m){var c=m.getAttribute('content');m.setAttribute('content',c.replace('maximum-scale=1','maximum-scale=1.0'));setTimeout(function(){m.setAttribute('content',c)},60);}}}catch(e){}}
 addEventListener('orientationchange',function(){setTimeout(unzoom,120);setTimeout(unzoom,420);});
 try{screen.orientation&&screen.orientation.addEventListener('change',function(){setTimeout(unzoom,120);setTimeout(unzoom,420);});}catch(e){}})();</script><style>
-/* 首页自定义 + 播放源独立页 v20261230-1630 : 三端同风格 */
+/* 首页自定义 + 播放源独立页 v20261230-1630 (koh): 三端同风格 */
 .setPage{max-width:860px;margin:0 auto;padding-bottom:30px}
 .setPage .greet{margin-bottom:6px}
 .setCard{border-radius:22px;padding:18px;margin-top:16px}
@@ -2990,171 +3040,169 @@ try{screen.orientation&&screen.orientation.addEventListener('change',function(){
 .setMsg.err{color:#ff9d9d}
 @media (max-width:640px){.setForm{grid-template-columns:1fr}.setCard{padding:16px;border-radius:20px}}
 </style><style>
-/* 跟随系统浅色 v20261230-1630 : 高级浅色，三端一致 */
+/* 跟随系统浅色 v20261230-1630 (koh): 高级浅色，三端一致 */
 :root{color-scheme:light dark}
-@media (prefers-color-scheme: light){
-:root{--text:#17171c;--muted:rgba(23,23,28,.60);--faint:rgba(23,23,28,.42);
+
+:root[data-appearance="light"]{--text:#17171c;--muted:rgba(23,23,28,.60);--faint:rgba(23,23,28,.42);
 --line:rgba(23,23,28,.10);--glass:rgba(255,255,255,.62);--glass2:rgba(23,23,28,.05);
 --accent:#17171c;--accentSoft:rgba(23,23,28,.08);--pageBg:#f4f4f6}
-html,body{background:var(--pageBg)!important;color:var(--text)}
-#bg{background:radial-gradient(900px 640px at 85% -10%,var(--glow),transparent 62%),
+:root[data-appearance="light"],:root[data-appearance="light"] body{background:var(--pageBg)!important;color:var(--text)}
+:root[data-appearance="light"] #bg{background:radial-gradient(900px 640px at 85% -10%,var(--glow),transparent 62%),
 radial-gradient(780px 580px at -10% 110%,var(--glow2),transparent 58%),
 linear-gradient(165deg,#fbfbfc,#ececf0 68%)!important}
-#bg:after{background:rgba(255,255,255,.38)!important}
-.glass{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.52))!important;
+:root[data-appearance="light"] #bg:after{background:rgba(255,255,255,.38)!important}
+:root[data-appearance="light"] .glass{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.52))!important;
 border-color:rgba(23,23,28,.09)!important;
 box-shadow:0 16px 44px rgba(31,34,48,.13),inset 0 1px 0 rgba(255,255,255,.85)!important}
-#topbar{background:linear-gradient(rgba(244,244,246,.82),rgba(244,244,246,.52) 78%,transparent)!important}
-#sidebar{background:rgba(248,248,250,.78)!important;border-right:1px solid var(--line)!important}
-#sidebar .brand .logo,#auth .logo{background:rgba(23,23,28,.07)!important;color:var(--text)!important}
-.search{background:rgba(23,23,28,.055)!important;color:var(--text)!important;border-color:transparent!important}
-.search:focus{background:rgba(23,23,28,.085)!important;border-color:rgba(23,23,28,.14)!important}
-.avatarBtn{background:rgba(23,23,28,.08)!important;border-color:var(--line)!important;color:var(--text)!important}
-.tab{background:rgba(23,23,28,.055)!important;border-color:transparent!important;color:var(--text)}
-.tab.on{background:#17171c!important;color:#fff!important}
-.navItem{color:var(--muted)!important}
-.navItem:hover{background:rgba(23,23,28,.05)!important}
-.navItem.on,#sidebar .navItem.on{background:var(--coverAccentSoft)!important;color:var(--coverAccent)!important}
-.playAll{background:#17171c!important;color:#fff!important;box-shadow:0 8px 22px rgba(23,23,28,.22)!important}
-.playAll svg{fill:#fff!important}
-.ghostPill{background:rgba(23,23,28,.07)!important;color:var(--text)!important}
-.ghostPill svg{fill:var(--text)!important}
-.hero{box-shadow:0 18px 46px rgba(31,34,48,.16)!important}
-.heroSide{background:rgba(255,255,255,.55)}
-.plCard{box-shadow:0 14px 36px rgba(31,34,48,.20)!important;border-color:transparent!important}
-.cover,.artistCard img{box-shadow:0 10px 28px rgba(31,34,48,.20)!important}
-.detailHead img{box-shadow:0 18px 44px rgba(31,34,48,.26)!important}
-.song:hover{background:rgba(23,23,28,.045)!important}
-.song.playing{background:var(--coverAccentSoft)!important}
-.song.playing .t{color:var(--coverAccent)!important}
-.eq i{background:var(--coverAccent)!important}
-.badge{color:var(--muted)!important;background:rgba(23,23,28,.06)!important}
-.badge.no{color:var(--faint)!important;background:rgba(23,23,28,.04)!important}
-#player,#bottomNav{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.60))!important;
+:root[data-appearance="light"] #topbar{background:linear-gradient(rgba(244,244,246,.82),rgba(244,244,246,.52) 78%,transparent)!important}
+:root[data-appearance="light"] #sidebar{background:rgba(248,248,250,.78)!important;border-right:1px solid var(--line)!important}
+:root[data-appearance="light"] #sidebar .brand .logo,:root[data-appearance="light"] #auth .logo{background:rgba(23,23,28,.07)!important;color:var(--text)!important}
+:root[data-appearance="light"] .search{background:rgba(23,23,28,.055)!important;color:var(--text)!important;border-color:transparent!important}
+:root[data-appearance="light"] .search:focus{background:rgba(23,23,28,.085)!important;border-color:rgba(23,23,28,.14)!important}
+:root[data-appearance="light"] .avatarBtn{background:rgba(23,23,28,.08)!important;border-color:var(--line)!important;color:var(--text)!important}
+:root[data-appearance="light"] .tab{background:rgba(23,23,28,.055)!important;border-color:transparent!important;color:var(--text)}
+:root[data-appearance="light"] .tab.on{background:#17171c!important;color:#fff!important}
+:root[data-appearance="light"] .navItem{color:var(--muted)!important}
+:root[data-appearance="light"] .navItem:hover{background:rgba(23,23,28,.05)!important}
+:root[data-appearance="light"] .navItem.on,:root[data-appearance="light"] #sidebar .navItem.on{background:var(--coverAccentSoft)!important;color:var(--coverAccent)!important}
+:root[data-appearance="light"] .playAll{background:#17171c!important;color:#fff!important;box-shadow:0 8px 22px rgba(23,23,28,.22)!important}
+:root[data-appearance="light"] .playAll svg{fill:#fff!important}
+:root[data-appearance="light"] .ghostPill{background:rgba(23,23,28,.07)!important;color:var(--text)!important}
+:root[data-appearance="light"] .ghostPill svg{fill:var(--text)!important}
+:root[data-appearance="light"] .hero{box-shadow:0 18px 46px rgba(31,34,48,.16)!important}
+:root[data-appearance="light"] .heroSide{background:rgba(255,255,255,.55)}
+:root[data-appearance="light"] .plCard{box-shadow:0 14px 36px rgba(31,34,48,.20)!important;border-color:transparent!important}
+:root[data-appearance="light"] .cover,:root[data-appearance="light"] .artistCard img{box-shadow:0 10px 28px rgba(31,34,48,.20)!important}
+:root[data-appearance="light"] .detailHead img{box-shadow:0 18px 44px rgba(31,34,48,.26)!important}
+:root[data-appearance="light"] .song:hover{background:rgba(23,23,28,.045)!important}
+:root[data-appearance="light"] .song.playing{background:var(--coverAccentSoft)!important}
+:root[data-appearance="light"] .song.playing .t{color:var(--coverAccent)!important}
+:root[data-appearance="light"] .eq i{background:var(--coverAccent)!important}
+:root[data-appearance="light"] .badge{color:var(--muted)!important;background:rgba(23,23,28,.06)!important}
+:root[data-appearance="light"] .badge.no{color:var(--faint)!important;background:rgba(23,23,28,.04)!important}
+:root[data-appearance="light"] #player,:root[data-appearance="light"] #bottomNav{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.60))!important;
 border-color:rgba(23,23,28,.09)!important;box-shadow:0 18px 48px rgba(31,34,48,.18),inset 0 1px 0 rgba(255,255,255,.9)!important}
-#bottomNav button{color:var(--muted)!important}
-#bottomNav button.on{color:var(--coverAccent)!important;
+:root[data-appearance="light"] #bottomNav button{color:var(--muted)!important}
+:root[data-appearance="light"] #bottomNav button.on{color:var(--coverAccent)!important;
 background:linear-gradient(180deg,var(--coverAccentSoft),rgba(255,255,255,.35))!important;
 border-color:var(--coverAccentLine)!important}
-.ctrl button{color:rgba(23,23,28,.92)!important}
-.ctrl button:hover{background:rgba(23,23,28,.06)!important}
-.ctrl .on{color:var(--coverAccent)!important;background:var(--coverAccentSoft)!important}
-.ctrl .big{color:#17171c!important}
-input[type=range].seek{background:linear-gradient(90deg,rgba(23,23,28,.88) var(--p,0%),rgba(23,23,28,.16) var(--p,0%))!important}
-input[type=range].seek::-webkit-slider-thumb{background:#fff!important;box-shadow:0 1px 6px rgba(0,0,0,.28)!important}
-#vol{background:rgba(23,23,28,.16)!important}
-.seekRow .tm{color:var(--muted)!important}
-.menu button{color:var(--text)!important}
-.menu button:hover{background:rgba(23,23,28,.055)!important}
-#queue,#editCard{color:var(--text)}
-#edit{background:rgba(240,240,244,.45)!important}
-#editCard input,#editCard textarea{background:rgba(23,23,28,.05)!important;
+:root[data-appearance="light"] .ctrl button{color:rgba(23,23,28,.92)!important}
+:root[data-appearance="light"] .ctrl button:hover{background:rgba(23,23,28,.06)!important}
+:root[data-appearance="light"] .ctrl .on{color:var(--coverAccent)!important;background:var(--coverAccentSoft)!important}
+:root[data-appearance="light"] .ctrl .big{color:#17171c!important}
+:root[data-appearance="light"] input[type=range].seek{background:linear-gradient(90deg,rgba(23,23,28,.88) var(--p,0%),rgba(23,23,28,.16) var(--p,0%))!important}
+:root[data-appearance="light"] input[type=range].seek::-webkit-slider-thumb{background:#fff!important;box-shadow:0 1px 6px rgba(0,0,0,.28)!important}
+:root[data-appearance="light"] #vol{background:rgba(23,23,28,.16)!important}
+:root[data-appearance="light"] .seekRow .tm{color:var(--muted)!important}
+:root[data-appearance="light"] .menu button{color:var(--text)!important}
+:root[data-appearance="light"] .menu button:hover{background:rgba(23,23,28,.055)!important}
+:root[data-appearance="light"] #queue,:root[data-appearance="light"] #editCard{color:var(--text)}
+:root[data-appearance="light"] #edit{background:rgba(240,240,244,.45)!important}
+:root[data-appearance="light"] #editCard input,:root[data-appearance="light"] #editCard textarea{background:rgba(23,23,28,.05)!important;
 border:1px solid rgba(23,23,28,.10)!important;color:var(--text)!important}
-#editCard .primary{background:#17171c!important;color:#fff!important}
-#editCard .ghost{background:rgba(23,23,28,.06)!important;color:var(--text)!important;border-color:var(--line)!important}
-.cand{background:rgba(23,23,28,.04)!important}
-.cand.sel{background:var(--coverAccentSoft)!important;border-color:var(--coverAccentLine)!important}
-#editMsg{color:var(--muted)!important}
-#authWrap{background:radial-gradient(90% 55% at 50% -12%,rgba(96,145,175,.16),transparent 62%),
+:root[data-appearance="light"] #editCard .primary{background:#17171c!important;color:#fff!important}
+:root[data-appearance="light"] #editCard .ghost{background:rgba(23,23,28,.06)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-appearance="light"] .cand{background:rgba(23,23,28,.04)!important}
+:root[data-appearance="light"] .cand.sel{background:var(--coverAccentSoft)!important;border-color:var(--coverAccentLine)!important}
+:root[data-appearance="light"] #editMsg{color:var(--muted)!important}
+:root[data-appearance="light"] #authWrap{background:radial-gradient(90% 55% at 50% -12%,rgba(96,145,175,.16),transparent 62%),
 radial-gradient(70% 45% at 85% 110%,rgba(96,145,175,.08),transparent 60%),
 linear-gradient(165deg,#fbfbfc,#ececf0 70%)!important}
-#auth{color:var(--text)}
-#auth input{background:rgba(23,23,28,.05)!important;border-color:rgba(23,23,28,.09)!important;color:var(--text)!important}
-#auth .go{background:#17171c!important;color:#fff!important}
-#auth .switch{color:var(--muted)!important}
-.authTab{background:rgba(23,23,28,.06)!important;color:var(--muted)!important}
-.authTab.on{background:#17171c!important;color:#fff!important}
-.setForm input,.setForm select{background:rgba(23,23,28,.05)!important;border-color:rgba(23,23,28,.10)!important;color:var(--text)!important}
-.btnP{background:#17171c!important;color:#fff!important}
-.btnG{background:rgba(23,23,28,.06)!important;color:var(--text)!important}
-.layBtn{background:rgba(23,23,28,.06)!important;color:var(--text)!important}
-.tgl{background:rgba(23,23,28,.14)!important}
-.tgl.on{background:#34c759!important}
-.srcTag{background:rgba(23,23,28,.07)!important}
-.srcErr{color:#c0392b!important}
-.setMsg.err{color:#c0392b!important}
-.backBtn{background:rgba(23,23,28,.06)!important;color:var(--text)!important}
-#moreMenu{background:rgba(255,255,255,.88)!important;color:var(--text)!important;border-color:var(--line)!important}
-#moreMenu button{color:var(--text)!important}
-#kbdHelp{background:rgba(240,240,244,.55)!important}
-#kbdHelp .card{background:rgba(255,255,255,.94)!important;color:var(--text)!important;border-color:var(--line)!important}
-#kbdHelp td{color:var(--muted)!important}
-#kbdHelp td:first-child{color:var(--text)!important}
-#full,#fullArt{background:var(--pageBg)!important}
-#fullVeil{background:linear-gradient(180deg,rgba(255,255,255,.20) 0,transparent 22%,transparent 46%,rgba(255,255,255,.30) 72%,var(--pageBg) 99%)!important}
-#full .t,#fTitle{color:var(--text)!important}
-#full .s,#fSub{color:var(--muted)!important}
-#lyrics div{color:rgba(23,23,28,.38)!important}
-#lyrics div.cur{color:#17171c!important}
-.fIcon{background:rgba(23,23,28,.07)!important;color:var(--text)!important}
-#fFav.on{color:#ff2d55!important}
-#fFav.on .lineIco path{fill:#ff2d55!important}
-#grabBar{background:rgba(23,23,28,.28)!important}
-.lyricSrc{color:var(--faint)!important}
-#timeRow{color:var(--muted)!important}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rgba(23,23,28,.55)!important}
-:root{--coverAccent:#c2183f;--coverAccentSoft:rgba(194,24,63,.13);--coverAccentLine:rgba(194,24,63,.34)}
-.heroMeta .t,.plMeta .t{color:#fff!important}
-.fullBtn{color:var(--text)!important;background:rgba(23,23,28,.05)!important;border-color:var(--line)!important}
-#sidebar .brand .logo{box-shadow:0 6px 18px rgba(31,34,48,.14)!important}
-/* 浅色白字漏网全修 v20261230-1640 : 深色写死 #fff/rgba(255..) 高优先级规则在浅色逐一压回深字;封面图上 hero/plMeta 与深底按钮白字保留 */
-#player .t{color:var(--text)!important}
-#player .s{color:var(--muted)!important}
-#player .ctrl button,#player .ctrl .big{color:rgba(23,23,28,.92)!important}
-#player .ctrl .cMode,#player .ctrl .cSleep{color:rgba(23,23,28,.66)!important}
-#player .ctrl .cMode:hover,#player .ctrl .cSleep:hover,#player .ctrl .cSleep.on{color:#17171c!important}
-#player .ctrl .cSleep .sleepLab,#full .ctrl .sideBtn .sleepLab{color:var(--muted)!important}
-body.isAdmin #player .ctrl button.cEdit{color:rgba(23,23,28,.66)!important}
-body.isAdmin #player .ctrl button.cEdit:hover{color:#17171c!important;background:rgba(23,23,28,.06)!important}
-#bottomNav button{color:var(--muted)!important}
-#bottomNav button.on{color:var(--coverAccent)!important}
-#lyrics div{color:rgba(23,23,28,.85)!important}
-#lyrics div.cur,#lyrics div[data-d="0"],#lyrics.lyrManual div[data-d="0"]{color:#17171c!important}
-#lyrics div.near1{color:rgba(23,23,28,.62)!important}
-#lyrics div.near2{color:rgba(23,23,28,.42)!important}
-#full .ctrl button,#full .ctrl .big,#full .ctrl .sideBtn.on{color:rgba(23,23,28,.92)!important}
-#full .fIcon,#fClose,#titleRow .fIcon,#fBottom .fIcon,body.fullOpen #fBottom .fIcon,
-body #fBottom>.fIcon,body.fullOpen #fBottom>.cQueue,body #fBottom>.cQueue,
-body.fullOpen #fBottom>#fHomeBtn,body #fBottom>#fHomeBtn,#fHomeBtn,#fMode{color:rgba(23,23,28,.88)!important}
-body #fBottom>.fIcon:hover,#fHomeBtn:hover{color:#17171c!important}
-body.isAdmin #fEditBtn{color:rgba(23,23,28,.72)!important}
-body.isAdmin #fEditBtn:hover{color:#17171c!important;background:rgba(23,23,28,.07)!important}
-#timeRow,.seekRow .tm,#volRow{color:var(--muted)!important}
-#qBadge{color:var(--muted)!important;border-color:rgba(23,23,28,.18)!important}
-#queue,#queueList .song .t{color:var(--text)!important}
-#queueList .song .s,#editCard .sub,#editCard label{color:var(--muted)!important}
-#qClose,.sheetClose{color:rgba(23,23,28,.80)!important;background:rgba(23,23,28,.06)!important;border-color:rgba(23,23,28,.10)!important}
-.favHead button{color:var(--text)!important;background:rgba(23,23,28,.06)!important;border-color:rgba(23,23,28,.12)!important}
-.song.playing .t{color:var(--coverAccent)!important}
-.navItem.on{color:var(--coverAccent)!important}
-#sidebar .navItem:hover,.navItem:hover{color:#17171c!important;background:rgba(23,23,28,.05)!important}
-.sideStats .s,.songsHead .s,.greet .sub,#verTag{color:var(--muted)!important}
-#sidebar .navLab{color:var(--faint)!important}
-#sidebar .navItem{color:rgba(23,23,28,.78)!important}
-#auth .logo svg,#sidebar .brand .logo svg{fill:var(--text)!important}
-#installSteps b{color:var(--text)!important}
-#installSteps .n{background:rgba(23,23,28,.10)!important;color:var(--text)!important}
-#installGo{background:#17171c!important;color:#fff!important}
-#topFullBtn{color:var(--text)!important;background:rgba(23,23,28,.06)!important;border-color:var(--line)!important}
-#topFullBtn:hover{background:rgba(23,23,28,.10)!important}
-#kbdHelp .hint{color:var(--muted)!important}
-#lyrCalBar button{color:var(--text)!important}
-.lyrCalBar,.lyrCal{background:rgba(255,255,255,.82)!important;color:var(--text)!important;border-color:rgba(23,23,28,.10)!important}
-::placeholder{color:rgba(23,23,28,.42)!important}
-body #queue,body #editCard,body .menu.glass{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.74))!important;
+:root[data-appearance="light"] #auth{color:var(--text)}
+:root[data-appearance="light"] #auth input{background:rgba(23,23,28,.05)!important;border-color:rgba(23,23,28,.09)!important;color:var(--text)!important}
+:root[data-appearance="light"] #auth .go{background:#17171c!important;color:#fff!important}
+:root[data-appearance="light"] #auth .switch{color:var(--muted)!important}
+:root[data-appearance="light"] .authTab{background:rgba(23,23,28,.06)!important;color:var(--muted)!important}
+:root[data-appearance="light"] .authTab.on{background:#17171c!important;color:#fff!important}
+:root[data-appearance="light"] .setForm input,:root[data-appearance="light"] .setForm select{background:rgba(23,23,28,.05)!important;border-color:rgba(23,23,28,.10)!important;color:var(--text)!important}
+:root[data-appearance="light"] .btnP{background:#17171c!important;color:#fff!important}
+:root[data-appearance="light"] .btnG{background:rgba(23,23,28,.06)!important;color:var(--text)!important}
+:root[data-appearance="light"] .layBtn{background:rgba(23,23,28,.06)!important;color:var(--text)!important}
+:root[data-appearance="light"] .tgl{background:rgba(23,23,28,.14)!important}
+:root[data-appearance="light"] .tgl.on{background:#34c759!important}
+:root[data-appearance="light"] .srcTag{background:rgba(23,23,28,.07)!important}
+:root[data-appearance="light"] .srcErr{color:#c0392b!important}
+:root[data-appearance="light"] .setMsg.err{color:#c0392b!important}
+:root[data-appearance="light"] .backBtn{background:rgba(23,23,28,.06)!important;color:var(--text)!important}
+:root[data-appearance="light"] #moreMenu{background:rgba(255,255,255,.88)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-appearance="light"] #moreMenu button{color:var(--text)!important}
+:root[data-appearance="light"] #kbdHelp{background:rgba(240,240,244,.55)!important}
+:root[data-appearance="light"] #kbdHelp .card{background:rgba(255,255,255,.94)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-appearance="light"] #kbdHelp td{color:var(--muted)!important}
+:root[data-appearance="light"] #kbdHelp td:first-child{color:var(--text)!important}
+:root[data-appearance="light"] #full,:root[data-appearance="light"] #fullArt{background:var(--pageBg)!important}
+:root[data-appearance="light"] #fullVeil{background:linear-gradient(180deg,rgba(255,255,255,.20) 0,transparent 22%,transparent 46%,rgba(255,255,255,.30) 72%,var(--pageBg) 99%)!important}
+:root[data-appearance="light"] #full .t,:root[data-appearance="light"] #fTitle{color:var(--text)!important}
+:root[data-appearance="light"] #full .s,:root[data-appearance="light"] #fSub{color:var(--muted)!important}
+:root[data-appearance="light"] #lyrics div{color:rgba(23,23,28,.38)!important}
+:root[data-appearance="light"] #lyrics div.cur{color:#17171c!important}
+:root[data-appearance="light"] .fIcon{background:rgba(23,23,28,.07)!important;color:var(--text)!important}
+:root[data-appearance="light"] #fFav.on{color:#ff2d55!important}
+:root[data-appearance="light"] #fFav.on .lineIco path{fill:#ff2d55!important}
+:root[data-appearance="light"] #grabBar{background:rgba(23,23,28,.28)!important}
+:root[data-appearance="light"] .lyricSrc{color:var(--faint)!important}
+:root[data-appearance="light"] #timeRow{color:var(--muted)!important}
+:root[data-appearance="light"] button:focus-visible,:root[data-appearance="light"] input:focus-visible,:root[data-appearance="light"] textarea:focus-visible{outline-color:rgba(23,23,28,.55)!important}
+:root[data-appearance="light"]{--coverAccent:#c2183f;--coverAccentSoft:rgba(194,24,63,.13);--coverAccentLine:rgba(194,24,63,.34)}
+:root[data-appearance="light"] .heroMeta .t,:root[data-appearance="light"] .plMeta .t{color:#fff!important}
+:root[data-appearance="light"] .fullBtn{color:var(--text)!important;background:rgba(23,23,28,.05)!important;border-color:var(--line)!important}
+:root[data-appearance="light"] #sidebar .brand .logo{box-shadow:0 6px 18px rgba(31,34,48,.14)!important}
+/* 浅色白字漏网全修 v20261230-1640 (koh): 深色写死 #fff/rgba(255..) 高优先级规则在浅色逐一压回深字;封面图上 hero/plMeta 与深底按钮白字保留 */
+:root[data-appearance="light"] #player .t{color:var(--text)!important}
+:root[data-appearance="light"] #player .s{color:var(--muted)!important}
+:root[data-appearance="light"] #player .ctrl button,:root[data-appearance="light"] #player .ctrl .big{color:rgba(23,23,28,.92)!important}
+:root[data-appearance="light"] #player .ctrl .cMode,:root[data-appearance="light"] #player .ctrl .cSleep{color:rgba(23,23,28,.66)!important}
+:root[data-appearance="light"] #player .ctrl .cMode:hover,:root[data-appearance="light"] #player .ctrl .cSleep:hover,:root[data-appearance="light"] #player .ctrl .cSleep.on{color:#17171c!important}
+:root[data-appearance="light"] #player .ctrl .cSleep .sleepLab,:root[data-appearance="light"] #full .ctrl .sideBtn .sleepLab{color:var(--muted)!important}
+:root[data-appearance="light"] body.isAdmin #player .ctrl button.cEdit{color:rgba(23,23,28,.66)!important}
+:root[data-appearance="light"] body.isAdmin #player .ctrl button.cEdit:hover{color:#17171c!important;background:rgba(23,23,28,.06)!important}
+:root[data-appearance="light"] #bottomNav button{color:var(--muted)!important}
+:root[data-appearance="light"] #bottomNav button.on{color:var(--coverAccent)!important}
+:root[data-appearance="light"] #lyrics div{color:rgba(23,23,28,.85)!important}
+:root[data-appearance="light"] #lyrics div.cur,:root[data-appearance="light"] #lyrics div[data-d="0"],:root[data-appearance="light"] #lyrics.lyrManual div[data-d="0"]{color:#17171c!important}
+:root[data-appearance="light"] #lyrics div.near1{color:rgba(23,23,28,.62)!important}
+:root[data-appearance="light"] #lyrics div.near2{color:rgba(23,23,28,.42)!important}
+:root[data-appearance="light"] #full .ctrl button,:root[data-appearance="light"] #full .ctrl .big,:root[data-appearance="light"] #full .ctrl .sideBtn.on{color:rgba(23,23,28,.92)!important}
+:root[data-appearance="light"] #full .fIcon,:root[data-appearance="light"] #fClose,:root[data-appearance="light"] #titleRow .fIcon,:root[data-appearance="light"] #fBottom .fIcon,:root[data-appearance="light"] body.fullOpen #fBottom .fIcon,:root[data-appearance="light"] body #fBottom>.fIcon,:root[data-appearance="light"] body.fullOpen #fBottom>.cQueue,:root[data-appearance="light"] body #fBottom>.cQueue,:root[data-appearance="light"] body.fullOpen #fBottom>#fHomeBtn,:root[data-appearance="light"] body #fBottom>#fHomeBtn,:root[data-appearance="light"] #fHomeBtn,:root[data-appearance="light"] #fMode{color:rgba(23,23,28,.88)!important}
+:root[data-appearance="light"] body #fBottom>.fIcon:hover,:root[data-appearance="light"] #fHomeBtn:hover{color:#17171c!important}
+:root[data-appearance="light"] body.isAdmin #fEditBtn{color:rgba(23,23,28,.72)!important}
+:root[data-appearance="light"] body.isAdmin #fEditBtn:hover{color:#17171c!important;background:rgba(23,23,28,.07)!important}
+:root[data-appearance="light"] #timeRow,:root[data-appearance="light"] .seekRow .tm,:root[data-appearance="light"] #volRow{color:var(--muted)!important}
+:root[data-appearance="light"] #qBadge{color:var(--muted)!important;border-color:rgba(23,23,28,.18)!important}
+:root[data-appearance="light"] #queue,:root[data-appearance="light"] #queueList .song .t{color:var(--text)!important}
+:root[data-appearance="light"] #queueList .song .s,:root[data-appearance="light"] #editCard .sub,:root[data-appearance="light"] #editCard label{color:var(--muted)!important}
+:root[data-appearance="light"] #qClose,:root[data-appearance="light"] .sheetClose{color:rgba(23,23,28,.80)!important;background:rgba(23,23,28,.06)!important;border-color:rgba(23,23,28,.10)!important}
+:root[data-appearance="light"] .favHead button{color:var(--text)!important;background:rgba(23,23,28,.06)!important;border-color:rgba(23,23,28,.12)!important}
+:root[data-appearance="light"] .song.playing .t{color:var(--coverAccent)!important}
+:root[data-appearance="light"] .navItem.on{color:var(--coverAccent)!important}
+:root[data-appearance="light"] #sidebar .navItem:hover,:root[data-appearance="light"] .navItem:hover{color:#17171c!important;background:rgba(23,23,28,.05)!important}
+:root[data-appearance="light"] .sideStats .s,:root[data-appearance="light"] .songsHead .s,:root[data-appearance="light"] .greet .sub,:root[data-appearance="light"] #verTag{color:var(--muted)!important}
+:root[data-appearance="light"] #sidebar .navLab{color:var(--faint)!important}
+:root[data-appearance="light"] #sidebar .navItem{color:rgba(23,23,28,.78)!important}
+:root[data-appearance="light"] #auth .logo svg,:root[data-appearance="light"] #sidebar .brand .logo svg{fill:var(--text)!important}
+:root[data-appearance="light"] #installSteps b{color:var(--text)!important}
+:root[data-appearance="light"] #installSteps .n{background:rgba(23,23,28,.10)!important;color:var(--text)!important}
+:root[data-appearance="light"] #installGo{background:#17171c!important;color:#fff!important}
+:root[data-appearance="light"] #topFullBtn{color:var(--text)!important;background:rgba(23,23,28,.06)!important;border-color:var(--line)!important}
+:root[data-appearance="light"] #topFullBtn:hover{background:rgba(23,23,28,.10)!important}
+:root[data-appearance="light"] #kbdHelp .hint{color:var(--muted)!important}
+:root[data-appearance="light"] #lyrCalBar button{color:var(--text)!important}
+:root[data-appearance="light"] .lyrCalBar,:root[data-appearance="light"] .lyrCal{background:rgba(255,255,255,.82)!important;color:var(--text)!important;border-color:rgba(23,23,28,.10)!important}
+:root[data-appearance="light"] ::placeholder{color:rgba(23,23,28,.42)!important}
+:root[data-appearance="light"] body #queue,:root[data-appearance="light"] body #editCard,:root[data-appearance="light"] body .menu.glass{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.74))!important;
 background-color:rgba(255,255,255,.78)!important;
 border-color:rgba(23,23,28,.10)!important;color:var(--text)!important;
 box-shadow:0 24px 60px rgba(31,34,48,.20),inset 0 1px 0 rgba(255,255,255,.9)!important}
-#queueList .song{background:rgba(23,23,28,.04)!important}
-#queueList .song.on,#queueList .song:active{background:var(--coverAccentSoft)!important}
-.authTabs{background:rgba(23,23,28,.06)!important;border-color:rgba(23,23,28,.06)!important}
-#auth input{color:var(--text)!important}
-#auth input:focus{border-color:rgba(23,23,28,.28)!important;background:rgba(23,23,28,.07)!important}
-::-webkit-scrollbar-thumb{background:rgba(23,23,28,.22)!important}
-#editCard .editFoot{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.88) 34%)!important}
-}
+:root[data-appearance="light"] #queueList .song{background:rgba(23,23,28,.04)!important}
+:root[data-appearance="light"] #queueList .song.on,:root[data-appearance="light"] #queueList .song:active{background:var(--coverAccentSoft)!important}
+:root[data-appearance="light"] .authTabs{background:rgba(23,23,28,.06)!important;border-color:rgba(23,23,28,.06)!important}
+:root[data-appearance="light"] #auth input{color:var(--text)!important}
+:root[data-appearance="light"] #auth input:focus{border-color:rgba(23,23,28,.28)!important;background:rgba(23,23,28,.07)!important}
+:root[data-appearance="light"] ::-webkit-scrollbar-thumb{background:rgba(23,23,28,.22)!important}
+:root[data-appearance="light"] #editCard .editFoot{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.88) 34%)!important}
+
 </style><style>
-/* 歌词/播放页按封面明暗选黑白字 v20261230-1640 :
+/* 歌词/播放页按封面明暗选黑白字 v20261230-1640 (koh):
    JS 按封面整体亮度给 body 加 coverDark/coverLight。歌词区压在模糊封面上,
    始终跟封面走;竖屏标题/控制沉在融到 --pageBg 的底部,跟系统走(浅色深字已修),
    桌面/横屏整页压在封面上,标题/控制/底栏一并跟封面走。veil 同步加深/提亮保对比。 */
@@ -3168,19 +3216,19 @@ body.coverDark #grabBar{background:rgba(255,255,255,.55)!important}
 body.coverLight #grabBar{background:rgba(23,23,28,.35)!important}
 body.coverDark #fullVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.08) 30%,rgba(0,0,0,.14) 62%,var(--pageBg) 99%)!important}
 body.coverLight #fullVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 30%,rgba(255,255,255,.24) 62%,var(--pageBg) 99%)!important}
-/* 竖屏底部 veil 按主题保对比 v20261230-1650 : 竖屏标题/歌手/控制跟系统走,
+/* 竖屏底部 veil 按主题保对比 v20261230-1650 (koh): 竖屏标题/歌手/控制跟系统走,
    底部渐变必须在标题区(~58-66%)前融到主题底 --pageBg,不能让深封面的暗 veil
    (或浅封面的亮 veil)拖到 99% 才融,标题黑字沉在深渐变上看不清。
    上半部仍跟封面明暗(歌词/抓手对比不变),桌面/横屏标题跟封面走,不受影响。 */
 @media(max-width:1023px) and (orientation:portrait){
-@media(prefers-color-scheme:light){
-body.coverDark #fullVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.06) 34%,rgba(244,244,246,.20) 47%,rgba(244,244,246,.74) 57%,var(--pageBg) 66%)!important}
-body.coverLight #fullVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 34%,rgba(244,244,246,.42) 47%,rgba(244,244,246,.82) 57%,var(--pageBg) 66%)!important}
-}
-@media(prefers-color-scheme:dark){
-body.coverLight #fullVeil{background:linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.10) 34%,rgba(10,10,12,.24) 47%,rgba(10,10,12,.76) 57%,var(--pageBg) 66%)!important}
-body.coverDark #fullVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.08) 34%,rgba(10,10,12,.34) 47%,rgba(10,10,12,.82) 57%,var(--pageBg) 66%)!important}
-}
+
+:root[data-appearance="light"] body.coverDark #fullVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.06) 34%,rgba(244,244,246,.20) 47%,rgba(244,244,246,.74) 57%,var(--pageBg) 66%)!important}
+:root[data-appearance="light"] body.coverLight #fullVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 34%,rgba(244,244,246,.42) 47%,rgba(244,244,246,.82) 57%,var(--pageBg) 66%)!important}
+
+
+:root[data-appearance="dark"] body.coverLight #fullVeil{background:linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.10) 34%,rgba(10,10,12,.24) 47%,rgba(10,10,12,.76) 57%,var(--pageBg) 66%)!important}
+:root[data-appearance="dark"] body.coverDark #fullVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.08) 34%,rgba(10,10,12,.34) 47%,rgba(10,10,12,.82) 57%,var(--pageBg) 66%)!important}
+
 }
 @media(min-width:1024px),(max-width:1023px) and (orientation:landscape){
 body.coverDark #full .t,body.coverDark #fTitle{color:#fff!important}
@@ -3206,7 +3254,7 @@ body.coverLight #full .ctrl .sideBtn .sleepLab{color:rgba(23,23,28,.66)!importan
 body.coverLight #qBadge{color:rgba(23,23,28,.70)!important;border-color:rgba(23,23,28,.22)!important}
 body.coverLight input[type=range].seek{background:linear-gradient(90deg,rgba(23,23,28,.88) var(--p,0%),rgba(23,23,28,.20) var(--p,0%))!important}
 }
-</style><style>/* v20261230-2000 全页禁缩放:横竖屏切换 iOS 自动放大且回竖屏更大 */
+</style><style>/* v20261230-2000 全页禁缩放:横竖屏切换 iOS 自动放大且回竖屏更大(koh) */
 html,body{width:100%;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{touch-action:manipulation}
 @media(pointer:coarse){input,select,textarea{font-size:16px!important}}
@@ -3214,7 +3262,36 @@ body{touch-action:manipulation}
 #altPlayer .wrap{width:100%;min-width:0}
 #altPlayer img.big,#altPlayer .altCover.big{max-width:100%}
 #auth .logo{overflow:hidden}#auth .logo img{width:100%;height:100%;display:block;object-fit:cover}
-</style><link rel="stylesheet" href="/alt.css?v=0.2.0"><style>/* v20261230-2080 全局黑白主色同步:登录/注册此前漏改钢青,连同侧栏品牌、开关、默认占位一并中性黑白灰;封面取色/播客紫/有声书橙/收藏与报错语义色保留 */
+</style><style>
+#edit,#editCard,#queue,#queueList,.menu,#onboard,.obCard,#kbdHelp,#kbdHelp .card,
+#lyrics,#full,#altLib,#altPlayer,.altSheet,#libMenu{overscroll-behavior:contain!important}
+#edit{touch-action:none}
+#editCard{touch-action:pan-y}
+body:has(#edit.show),body:has(#queue.show),body:has(#onboard.show),
+body:has(#kbdHelp.show),body:has(.menu.show){overflow:hidden!important;overscroll-behavior:none}
+</style><style>/* v0.2.20 切歌不闪:主题色变量平滑过渡 */
+@property --pageBg{syntax:"<color>";inherits:true;initial-value:#0a0a0c}
+@property --glow{syntax:"<color>";inherits:true;initial-value:rgba(120,120,130,.30)}
+@property --glow2{syntax:"<color>";inherits:true;initial-value:rgba(120,120,130,.14)}
+@property --coverAccent{syntax:"<color>";inherits:true;initial-value:#f5f5f5}
+@property --coverAccentSoft{syntax:"<color>";inherits:true;initial-value:rgba(255,255,255,.16)}
+@property --coverAccentLine{syntax:"<color>";inherits:true;initial-value:rgba(255,255,255,.30)}
+:root{transition:--pageBg 1.2s ease,--glow 1.2s ease,--glow2 1.2s ease,--coverAccent 1.2s ease,--coverAccentSoft 1.2s ease,--coverAccentLine 1.2s ease}
+</style><link rel="stylesheet" href="/alt.css?v=3900">
+<style>/* v2700 统一会话镜像 pill */
+#sessPill{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(96px + env(safe-area-inset-bottom));
+ z-index:9990;display:flex;align-items:center;gap:8px;max-width:min(92vw,560px);
+ padding:10px 14px;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.35));
+ background:var(--glass,rgba(30,30,34,.82));color:var(--text,#fff);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ font-size:13px;font-weight:600;cursor:pointer;opacity:0;pointer-events:none;
+ transition:opacity .25s,transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+#sessPill.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#sessPill .spDot{width:8px;height:8px;border-radius:50%;background:#ff2d55;flex:none}
+#sessPill .spTx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sessPill .spGo{flex:none;padding:3px 10px;border-radius:999px;background:var(--text,#fff);color:var(--pageBg,#111)}
+@media(min-width:1024px){#sessPill{bottom:104px}}
+</style><style>/* v20261230-2080 全局黑白主色同步(koh):登录/注册此前漏改钢青,连同侧栏品牌、开关、默认占位一并中性黑白灰;封面取色/播客紫/有声书橙/收藏与报错语义色保留 */
 :root{--accent:#f5f5f5;--accentSoft:rgba(255,255,255,.10);--coverAccent:#f5f5f5;--coverAccentSoft:rgba(255,255,255,.16);--coverAccentLine:rgba(255,255,255,.30)}
 .heroCover{background-color:#222;background-image:linear-gradient(145deg,#555,#171717)}
 #authWrap{background:radial-gradient(90% 55% at 50% -12%,rgba(255,255,255,.08),transparent 62%),radial-gradient(70% 45% at 85% 110%,rgba(255,255,255,.04),transparent 60%),linear-gradient(165deg,#111,#050505 70%)!important}
@@ -3232,22 +3309,22 @@ body{touch-action:manipulation}
 #auth .switch{color:#d8d8d8!important}#authHint{color:#9a9a9a!important}
 .tgl.on{background:#f5f5f5!important}.tgl.on i{background:#111!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rgba(255,255,255,.75)!important}
-@media(prefers-color-scheme:light){
-:root{--accent:#111;--accentSoft:rgba(0,0,0,.08);--coverAccent:#3a3a3c;--coverAccentSoft:rgba(23,23,28,.09);--coverAccentLine:rgba(23,23,28,.18)}
-#authWrap{background:radial-gradient(90% 55% at 50% -12%,rgba(0,0,0,.05),transparent 62%),radial-gradient(70% 45% at 85% 110%,rgba(0,0,0,.035),transparent 60%),linear-gradient(165deg,#fff,#f0f0f0 70%)!important}
-#auth{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.62))!important;border-color:rgba(0,0,0,.10)!important;box-shadow:inset 0 1px 0 #fff,0 32px 80px rgba(0,0,0,.12)!important;color:#111!important}
-#auth .logo,#sidebar .brand .logo{background:rgba(0,0,0,.06)!important;border-color:rgba(0,0,0,.10)!important;color:#111!important;box-shadow:0 8px 22px rgba(0,0,0,.10)!important}
-#auth h1{color:#111!important}#auth p{color:rgba(0,0,0,.55)!important}
-.authTabs{background:rgba(0,0,0,.06)!important;border-color:rgba(0,0,0,.08)!important}
-.authTab{color:rgba(0,0,0,.55)!important}.authTab.on{background:linear-gradient(180deg,#222,#000)!important;color:#fff!important}
-#auth input{background:rgba(0,0,0,.045)!important;border-color:rgba(0,0,0,.12)!important;color:#111!important}
-#auth input::placeholder{color:rgba(0,0,0,.40)!important}
-#auth input:focus{border-color:rgba(0,0,0,.45)!important;background:rgba(0,0,0,.065)!important}
-#auth .go{background:linear-gradient(180deg,#222,#000)!important;color:#fff!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important}
-#auth .switch{color:rgba(0,0,0,.68)!important}#authHint{color:rgba(0,0,0,.52)!important}
-.tgl.on{background:#111!important}.tgl.on i{background:#fff!important}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rgba(0,0,0,.65)!important}
-}
+
+:root[data-appearance="light"]{--accent:#111;--accentSoft:rgba(0,0,0,.08);--coverAccent:#3a3a3c;--coverAccentSoft:rgba(23,23,28,.09);--coverAccentLine:rgba(23,23,28,.18)}
+:root[data-appearance="light"] #authWrap{background:radial-gradient(90% 55% at 50% -12%,rgba(0,0,0,.05),transparent 62%),radial-gradient(70% 45% at 85% 110%,rgba(0,0,0,.035),transparent 60%),linear-gradient(165deg,#fff,#f0f0f0 70%)!important}
+:root[data-appearance="light"] #auth{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.62))!important;border-color:rgba(0,0,0,.10)!important;box-shadow:inset 0 1px 0 #fff,0 32px 80px rgba(0,0,0,.12)!important;color:#111!important}
+:root[data-appearance="light"] #auth .logo,:root[data-appearance="light"] #sidebar .brand .logo{background:rgba(0,0,0,.06)!important;border-color:rgba(0,0,0,.10)!important;color:#111!important;box-shadow:0 8px 22px rgba(0,0,0,.10)!important}
+:root[data-appearance="light"] #auth h1{color:#111!important}:root[data-appearance="light"] #auth p{color:rgba(0,0,0,.55)!important}
+:root[data-appearance="light"] .authTabs{background:rgba(0,0,0,.06)!important;border-color:rgba(0,0,0,.08)!important}
+:root[data-appearance="light"] .authTab{color:rgba(0,0,0,.55)!important}:root[data-appearance="light"] .authTab.on{background:linear-gradient(180deg,#222,#000)!important;color:#fff!important}
+:root[data-appearance="light"] #auth input{background:rgba(0,0,0,.045)!important;border-color:rgba(0,0,0,.12)!important;color:#111!important}
+:root[data-appearance="light"] #auth input::placeholder{color:rgba(0,0,0,.40)!important}
+:root[data-appearance="light"] #auth input:focus{border-color:rgba(0,0,0,.45)!important;background:rgba(0,0,0,.065)!important}
+:root[data-appearance="light"] #auth .go{background:linear-gradient(180deg,#222,#000)!important;color:#fff!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important}
+:root[data-appearance="light"] #auth .switch{color:rgba(0,0,0,.68)!important}:root[data-appearance="light"] #authHint{color:rgba(0,0,0,.52)!important}
+:root[data-appearance="light"] .tgl.on{background:#111!important}:root[data-appearance="light"] .tgl.on i{background:#fff!important}
+:root[data-appearance="light"] button:focus-visible,:root[data-appearance="light"] input:focus-visible,:root[data-appearance="light"] textarea:focus-visible{outline-color:rgba(0,0,0,.65)!important}
+
 
 /* 新手引导 v0.2.0 */
 #onboard{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:20px;box-sizing:border-box;background:rgba(10,10,14,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -3280,9 +3357,62 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 #onboard .setCard{margin-top:16px}
 @media (max-width:640px){#onboard{padding:12px}.obCard{padding:20px 18px 14px;border-radius:24px;max-height:94dvh}.obTop img{width:44px;height:44px}.obTop .t{font-size:21px}.obGrid{grid-template-columns:1fr;gap:9px}.obFeat{display:flex;align-items:center;gap:13px;padding:13px 15px}.obFeat .ic{font-size:22px;flex:none}.obFeat .t{margin:0;white-space:nowrap;flex:none}.obFeat .s{flex:1}.obPod{grid-template-columns:repeat(2,1fr)}.obH{font-size:23px}.obNav button{min-height:48px;padding:0 18px}.obNav{bottom:-14px;margin:20px -18px -14px}}
 .obNav{position:sticky;bottom:-30px;margin:24px -30px -30px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(18,18,22,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);z-index:2}
-@media (prefers-color-scheme:light){.obNav{background:rgba(250,250,252,.78)}}
+:root[data-appearance="light"] .obNav{background:rgba(250,250,252,.78)}
 @media (max-height:500px){.obCard{padding:16px 22px 10px;max-height:94dvh}.obTop img{width:38px;height:38px;border-radius:11px}.obTop .t{font-size:19px}.obTop .s{display:none}.obDots{margin:12px 0 2px}.obStepLab{margin-top:8px}.obH{font-size:22px}.obP{font-size:14px}.obFeat{padding:11px}.obNav{margin-top:14px}}
-@media (prefers-color-scheme:light){#onboard{background:rgba(240,240,244,.55)}.obMsg.ok{color:#14804a}.obMsg.err{color:#c0392b}}
+:root[data-appearance="light"] #onboard{background:rgba(240,240,244,.55)}:root[data-appearance="light"] .obMsg.ok{color:#14804a}:root[data-appearance="light"] .obMsg.err{color:#c0392b}
+/* 歌词前奏 v20270101-0900(koh):倒数点+缓升,第一句到位高亮;正文仍逐句滚动,不做句间连续滚动 */
+#lyrics .lyrIntro{display:flex!important;align-items:flex-end;gap:14px;padding:0 4px 20px!important;box-sizing:border-box;overflow:hidden;color:#fff}
+#lyrics .lyrIntro i{width:11px;height:11px;border-radius:50%;background:currentColor;flex:none;display:block}
+#lyrics .lyrIntro.done i{opacity:0!important}
+body.coverLight #lyrics .lyrIntro{color:#17171c}
+#lyrics.introOn div[data-i="0"]{transition:none!important}
+/* AirPlay 居中+苹果样式 v20270101-1000(koh):底部三图标 grid 1fr auto 1fr,
+   中间正中(旧 flex space-between 首尾 -12px 边距只命中隐藏的 home/queue,
+   把中间顶偏);图标对标苹果 airplayaudio:实心三角+上方两道同心弧 */
+@media(pointer:coarse){
+ body.fullOpen #fBottom{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important}
+ body.fullOpen #fBottom>.fIcon{margin:0!important;place-items:center!important}
+ body.fullOpen #fBottom>#fLyrBtn,body.fullOpen #fBottom>#fAir,body.fullOpen #fBottom>.cQueue{display:grid!important}
+ body.fullOpen #fBottom>#fLyrBtn{grid-column:1!important;justify-self:start!important}
+ body.fullOpen #fBottom>#fAir{grid-column:2!important;justify-self:center!important}
+ body.fullOpen #fBottom>.cQueue{grid-column:3!important;justify-self:end!important}
+}
+body #fBottom #fAir .lineIco{width:27px!important;height:27px!important;display:block!important}
+body.fullOpen #fBottom>#fAir.airOff{display:none!important}
+#fullArt img.pre{filter:none!important}
+/* v20270101-1500 歌词梯度拉开+切句局部更新(koh):远行更糊更淡,当前行独清;
+   背景跨域回退也强模糊只剩色调;JS只改当前±7行,弱电脑不全表重算。 */
+#lyrics div[data-d]{transition:filter .5s ease,opacity .5s ease,color .5s ease!important;will-change:auto!important}
+#lyrics div[data-d="0"]{filter:blur(0)!important;opacity:1!important}
+#lyrics div[data-d="1"]{filter:blur(.8px)!important;opacity:.68!important}
+#lyrics div[data-d="2"]{filter:blur(1.7px)!important;opacity:.50!important}
+#lyrics div[data-d="3"]{filter:blur(2.8px)!important;opacity:.37!important}
+#lyrics div[data-d="4"]{filter:blur(4px)!important;opacity:.27!important}
+#lyrics div[data-d="5"]{filter:blur(5.2px)!important;opacity:.19!important}
+#lyrics div[data-d="6"]{filter:blur(6.4px)!important;opacity:.13!important}
+#lyrics div[data-i]:not([data-d]){filter:blur(4px)!important;opacity:.27!important}
+#lyrics.lyrManual div[data-d="1"]{filter:blur(.7px)!important;opacity:.72!important}
+#lyrics.lyrManual div[data-d="2"]{filter:blur(1.4px)!important;opacity:.55!important}
+#lyrics.lyrManual div[data-d="3"]{filter:blur(2.3px)!important;opacity:.42!important}
+#lyrics.lyrManual div[data-d="4"]{filter:blur(3.4px)!important;opacity:.32!important}
+#lyrics.lyrManual div[data-d="5"]{filter:blur(4.5px)!important;opacity:.23!important}
+#lyrics.lyrManual div[data-d="6"]{filter:blur(5.6px)!important;opacity:.16!important}
+#fullArt img:not(.pre){filter:blur(56px) saturate(165%) brightness(.55) contrast(1.03)!important;transform:scale(1.18)!important;will-change:auto!important}
+
+/* v20270101-1600 歌词页半透明罩层(koh方案):静态半透明色压住背景细节衬清歌词,
+   替代实时模糊计算——罩层只是合成层一张纯色渐变,几乎零成本不发热;
+   背景预模糊静态图保留只剩色调,歌词模糊梯度保留。底部渐隐保控件对比。三端同步。 */
+#lyrShade{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .45s ease;
+ background:linear-gradient(180deg,rgba(8,8,12,.60) 0%,rgba(8,8,12,.56) 52%,rgba(8,8,12,.34) 80%,rgba(8,8,12,0) 100%)}
+body.coverLight #lyrShade{background:linear-gradient(180deg,rgba(250,250,252,.64) 0%,rgba(250,250,252,.60) 52%,rgba(250,250,252,.36) 80%,rgba(250,250,252,0) 100%)}
+body.lyrFocus #lyrShade{opacity:1}
+
+/* v20270101-2200 手动滑歌词Apple Music式(koh):模糊梯度随滚动位置连续移动,
+   靠近锚点行清晰、远离渐糊渐淡,清晰区跟着手走(非固定一行/非全清晰);
+   JS按像素距离连续插值写inline filter/opacity,transition关掉免滞后;
+   正在唱行保持高亮;松手3.5s回自动跟随。三端同步。 */
+#lyrics.lyrManual div[data-i]{transition:none!important}
+#lyrics.lyrManual div.cur{color:#fff!important}
 </style></head><body>
 <div id="bg"></div>
 
@@ -3309,7 +3439,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
  <button class="navItem" data-v="artists"><svg class="ico" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg><span>歌手</span></button>
  <button class="navItem" data-v="albums"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm0 6a3 3 0 1 0 3 3h-2a1 1 0 1 1-1-1V9Z"/></svg><span>专辑</span></button>
  <button class="navItem" data-v="songs"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg><span>全部歌曲</span></button>
- <div class="sideStats"><div class="n" id="statTracks">—</div><div class="s" id="statSub">本地曲库</div></div>
+ <div class="sideStats"><div class="n" id="statTracks">—</div><div class="s" id="statSub">家里硬盘曲库</div></div>
 </aside>
 
 <div id="mainWrap">
@@ -3326,7 +3456,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 <button id="mSources" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm0 10h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm2-8.5A1.5 1.5 0 1 0 6 8.5 1.5 1.5 0 0 0 6 5.5Zm0 10A1.5 1.5 0 1 0 6 18.5 1.5 1.5 0 0 0 6 15.5Z"/></svg>播放源编辑</button>
 <button id="mOnboard"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm1 5h-2v6h2V8Zm0 8h-2v2h2v-2Z"/></svg>新手引导</button>
 <button id="mInstall"><svg class="ico" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>添加到桌面</button>
-<button id="mLogout"><svg class="ico" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z"/></svg>退出登录</button><div id="verTag">版本 v0.2.0</div></div>
+<button id="mAppearance" onclick="cycleAppearance()"><svg class="ico apIco" data-m="auto" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 1 0-16z"/></svg><svg class="ico apIco" data-m="light" viewBox="0 0 24 24" style="display:none"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="ico apIco" data-m="dark" viewBox="0 0 24 24" style="display:none"><path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a.7.7 0 0 0-.9-.9 10 10 0 1 0 12.4 12.4.7.7 0 0 0-.9-.9z"/></svg><span class="apLabel">外观 · 跟随系统</span></button>
+<button id="mLogout"><svg class="ico" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z"/></svg>退出登录</button><div id="verTag">版本 v0.3.0</div></div>
 
 <main>
 <div class="tabs" id="tabs">
@@ -3364,7 +3495,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 <button class="cQueue" title="队列"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="m16 15 5 3-5 3z" fill="currentColor" stroke="none"/></svg></button>
 </div></div>
 
-<div id="full"><div id="fullArt"><img id="artA" alt=""><img id="artB" alt=""></div><div id="fullVeil"></div><div id="fullInner">
+<div id="full"><div id="fullArt"><img id="artA" alt=""><img id="artB" alt=""></div><div id="fullVeil"></div><div id="lyrShade"></div><div id="fullInner">
 <div class="leftCol">
 <div id="fTop"><img id="fMiniCover" onerror="this.onerror=null;this.src=PH">
 <div class="meta"><div class="t" id="fMiniTitle"></div><div class="s" id="fMiniSub"></div></div>
@@ -3374,7 +3505,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 <div id="coverWrap"><img decoding="async" class="big" id="fCover" title="点封面看歌词" onerror="this.onerror=null;this.src=PH"></div>
 <div id="titleRow"><div class="t" id="fTitle"></div>
 <button class="fIcon cEdit" id="fEditBtn" title="编辑标签/歌词" aria-label="编辑标签/歌词" style="display:none"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-<button class="fIcon" id="fFav" title="收藏"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg></button>
+<button class="fIcon" id="fCalBtn" title="歌词校正" aria-label="歌词校正"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button><button class="fIcon" id="fFav" title="收藏"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg></button>
 </div>
 <div class="s" id="fSub"></div><div class="lyricSrc" id="lyricSrc"></div>
 <div id="moreMenu">
@@ -3399,18 +3530,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 <div id="fBottom">
 <button class="fIcon" id="fHomeBtn" title="返回首页" aria-label="返回首页" style="display:none"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.4V20h11.6V9.4"/><path d="M10 20v-5.4h4V20"/></svg></button>
 <button class="fIcon" id="fLyrBtn" title="歌词"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1Z"/><path d="M8 9.5h.01M12 9.5h.01M16 9.5h.01" stroke-width="2.4"/></svg></button>
-<button class="fIcon" id="fAir" title="AirPlay"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M5.5 6.1a8.5 8.5 0 0 1 13 0"/><path d="M8.2 8.3a5 5 0 0 1 7.6 0"/><path d="M12 11.6l5.6 8H6.4Z" fill="currentColor" stroke="none"/></svg></button>
+<button class="fIcon" id="fAir" title="AirPlay" aria-label="AirPlay"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4.6 5.4a10.4 10.4 0 0 1 14.8 0"/><path d="M7.4 8.2a6.5 6.5 0 0 1 9.2 0"/><path d="M12 11.8l6 8.4H6Z" fill="currentColor" stroke="none"/></svg></button>
 <button class="fIcon fullBtn" id="fFullBtn" title="全屏" aria-label="全屏"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
 <button class="fIcon cQueue" title="队列"><svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="m16 15 5 3-5 3z" fill="currentColor" stroke="none"/></svg></button>
 </div></div>
 <div id="lyrics"></div>
 </div></div>
+<div id="calSheet"><div id="calCard" class="glass"><div class="sheetHead"><h3>歌词校正</h3><button class="sheetClose" id="calClose" aria-label="关闭">✕</button></div><div class="sub">这首歌单独保存（按你的账号），歌词慢了点 +，快了点 −</div><div class="lyrCal"><button class="ghost" data-cal2="-0.5">−0.5s</button><button class="ghost" data-cal2="-0.1">−0.1</button><span id="calVal">0.0s</span><button class="ghost" data-cal2="0.1">+0.1</button><button class="ghost" data-cal2="0.5">+0.5s</button><button class="ghost" id="calReset">归零</button></div></div></div>
 <div id="edit"><div id="editCard" class="glass">
 <div class="sheetHead"><h3>编辑歌曲</h3><button class="sheetClose" id="eCloseTop" aria-label="关闭编辑">✕</button></div><div class="sub" id="editSub"></div>
 <label>歌名</label><input id="eTitle">
 <label>歌手</label><input id="eArtist">
 <label>专辑</label><input id="eAlbum">
-<label>歌词搜索（lyricsd：网易云/酷狗/QQ）</label>
+<label>歌词搜索（内置：网易云/酷狗/QQ/LRCLIB）</label>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <input id="eSearchTitle" placeholder="歌名"><input id="eSearchArtist" placeholder="歌手"></div>
 <div class="rowBtns"><button class="ghost" id="eSearch">搜索歌词候选</button></div>
@@ -3489,7 +3621,7 @@ function cleanHome(h){
   }
   return h;
 }
-/* sub line v20261230-0122 : artist · album, no format/lossless tag */
+/* sub line v20261230-0122 (koh): artist · album, no format/lossless tag */
 const subOf=t=>[t.artist,t.album].filter(Boolean).join(' · ')||'—';
 
 function seededShuffle(list,seedStr){
@@ -3503,7 +3635,7 @@ const todaySeed=()=>new Date().toISOString().slice(0,10)+(me?me.user:'');
 
 async function api(p,opt){const r=await fetch(p,opt);if(r.status===401)location.reload();return r}
 
-/* memory resume v20261230-0120 : keep last song/position/queue/mode
+/* memory resume v20261230-0120 (koh): keep last song/position/queue/mode
    per account in localStorage; reopen restores paused, tap play to resume. */
 let _saveT=0;
 function saveState(force){
@@ -3530,7 +3662,7 @@ async function restoreState(){
   }catch(e){}
 }
 
-/* cross-device sync v20261230-1315 : Cross-device same-account
+/* cross-device sync v20261230-1315 (koh): Spotify-style same-account
    sync. One device actually plays (active); other devices mirror the
    state and act as remotes (pause/next/prev/seek are commands sent
    through the server state). Tapping a song, or pressing play on a
@@ -3541,7 +3673,7 @@ let syncId='';try{syncId=localStorage.getItem('syncDeviceId')||'';
 catch(e){syncId='d'+Math.random().toString(36).slice(2,10)}
 const syncDevName=/iPhone|iPad/.test(navigator.userAgent)?'手机':
   (/Macintosh|Windows|Linux/.test(navigator.userAgent)?'电脑':'其他设备');
-let syncRev=0,syncRole=null,syncSt=null,_syncApply=false,_syncES=null,_seekPushT=0,_lastHb=0;
+let syncRev=0,syncRole=null,syncSt=null,_syncApply=false,_syncES=null,_seekPushT=0,_lastHb=0,_pushPend=null,_pushT=0,_pushBusy=false;
 function posNow(){
   if(syncRole==='remote'&&syncSt){
     let p=syncSt.position||0;
@@ -3557,6 +3689,17 @@ function durNow(){
   return audio.duration;
 }
 function syncPush(extra={}){
+  /* v2600 连切合并:150ms内多次切歌/播放事件只发最新一首,心跳不抢队 */
+  if(extra.heartbeat&&(_pushPend||_pushBusy))return;
+  _pushPend=Object.assign({},_pushPend||{},extra);
+  if(extra.heartbeat){_pushPend.heartbeat=true}
+  else delete _pushPend.heartbeat;
+  clearTimeout(_pushT);
+  _pushT=setTimeout(()=>{const e=_pushPend;_pushPend=null;_syncPushNow(e||{})},
+    extra.heartbeat?0:150);
+}
+function _syncPushNow(extra={}){
+  _pushBusy=true;
   try{
     if(_syncApply||!me||!me.user||!queue.length||qi<0||!queue[qi])return;
     let ids=queue.map(t=>t.id),q=qi;
@@ -3581,8 +3724,8 @@ function syncPush(extra={}){
         syncSt=Object.assign({},body,{rev:syncRev,origin:syncId,
           updatedAt:Date.now()});
         syncRole=body.activeDevice===syncId?'active':'remote';
-      }).catch(()=>{});
-  }catch(e){}
+      }).catch(()=>{}).finally(()=>{_pushBusy=false});
+  }catch(e){_pushBusy=false}
 }
 function syncSeekPush(t){
   clearTimeout(_seekPushT);
@@ -3603,7 +3746,19 @@ function syncSeekCmd(t){
   clearTimeout(_seekPushT);
   _seekPushT=setTimeout(()=>syncPush({position:t}),300);
 }
+let _applyBusy=false,_applyPend=null;
 async function syncApply(st,force){
+  if(!st||!st.rev||st.rev<=syncRev)return;
+  /* v2600 只跟最新:应用中来的新状态覆盖待处理,中间首直接跳过不排队 */
+  if(_applyBusy&&!force){_applyPend=st;return}
+  _applyBusy=true;
+  try{await _syncApplyNow(st,force)}finally{
+    _applyBusy=false;
+    const p=_applyPend;_applyPend=null;
+    if(p&&p.rev>syncRev)syncApply(p);
+  }
+}
+async function _syncApplyNow(st,force){
   if(!st||!st.rev||st.rev<=syncRev)return;
   syncRev=st.rev;
   const prevRole=syncRole;
@@ -3633,13 +3788,15 @@ async function syncApply(st,force){
         if(isFinite(audio.duration)&&audio.duration&&
            Math.abs(audio.currentTime-pos)>2.5){
           try{audio.currentTime=pos}catch(e){}window._lastLrc=-999}
-        if(st.playing&&audio.paused)audio.play().catch(()=>{});
-        if(!st.playing&&!audio.paused)audio.pause();
+        const _ss=window.__ttSessSt;
+        const _blocked=_ss&&_ss.playing&&(_ss.activeDevice!==syncId||_ss.kind!=='music');
+        if(st.playing&&audio.paused&&!_blocked)audio.play().catch(()=>{});
+        if((!st.playing||_blocked)&&!audio.paused)audio.pause();
       }
     }else{
       syncRole='remote';
       if(!audio.paused)audio.pause();
-      if(needTrack)await play({restore:true,time:pos});
+      if(needTrack)await play({restore:true,time:pos,mirror:true});
       else if(audio.readyState>=1&&isFinite(audio.duration)&&
               Math.abs(audio.currentTime-pos)>1.5){
         try{audio.currentTime=pos}catch(e){}}
@@ -3653,6 +3810,104 @@ async function syncApply(st,force){
   window._lastLrc=-999;updateProgress();
   if(typeof renderQueue==='function')renderQueue();
 }
+
+/* 统一播放会话仲裁 v2700(koh):音乐/播客/有声书全账号只有一个正在
+   播放。新播放抢占,本端收到会话事件自动暂停两库并显示镜像 pill
+   (哪端在播什么),点按接管到本端。seq 单调防旧覆盖新;SSE 断线
+   退避重连+重连补拉最新;心跳 seq 递增校准镜像进度。 */
+let sessSeq=0,sessSt=null;
+window.__ttSessSt=null;
+function sessKindLabel(k){return k==='music'?'歌曲':k==='podcast'?'播客':'有声书'}
+function sessPillEl(){
+  let el=document.getElementById('sessPill');
+  if(!el){el=document.createElement('button');el.id='sessPill';
+    el.setAttribute('aria-label','接管播放');
+    el.onclick=sessTakeover;document.body.appendChild(el)}
+  return el;
+}
+function sessApply(st){
+  if(!st||!st.seq||st.seq<=sessSeq)return;
+  sessSeq=st.seq;sessSt=st;window.__ttSessSt=st;
+  const el=sessPillEl();
+  if(st.activeDevice===syncId||!st.playing){
+    el.classList.remove('show');
+    if(st.activeDevice===syncId&&st.playing&&st.kind!=='music'&&!audio.paused)audio.pause();
+    if(st.activeDevice===syncId&&st.playing&&st.kind==='music'&&window.__ttAltPause)window.__ttAltPause();
+    return;
+  }
+  /* 其他端正在播:本端两库都停,不与它冲突 */
+  if(!audio.paused)audio.pause();
+  if(window.__ttAltPause)window.__ttAltPause();
+  if(st.kind==='music')syncRole='remote';
+  else if(window.__ttAltSetRemote)window.__ttAltSetRemote();
+  const pos=Math.max(0,(st.position||0)+(Date.now()-st.updatedAt)/1000);
+  const mm=Math.floor(pos/60),ss=String(Math.floor(pos%60)).padStart(2,'0');
+  el.innerHTML='<span class="spDot"></span><span class="spTx">'+
+    (st.deviceName||'其他设备')+'正在播'+sessKindLabel(st.kind)+'《'+
+    String(st.title||'').replace(/[<>&"]/g,'')+'》 '+mm+':'+ss+
+    '</span><span class="spGo">接管</span>';
+  el.classList.add('show');
+}
+function sessTakeover(){
+  const st=sessSt;if(!st)return;
+  document.getElementById('sessPill').classList.remove('show');
+  if(st.kind==='music'){
+    const p=posNow();syncRole='active';
+    if(audio.readyState>=1&&isFinite(audio.duration)&&Math.abs(audio.currentTime-p)>1){
+      try{audio.currentTime=p}catch(_){}}
+    else if(p>0)_pendingSeek=p;
+    audio.play().catch(()=>{});
+    syncPush({activeDevice:syncId,playing:true,position:p});
+  }else if(window.__ttAltTakeover)window.__ttAltTakeover(st);
+}
+function sessFetch(){api('/api/session/state').then(r=>r.json()).then(sessApply).catch(()=>{})}
+function sessInit(){
+  sessFetch();
+  let retry=500;
+  const connect=()=>{try{
+    const es=new EventSource('/api/session/events');
+    es.onopen=()=>{retry=500;sessFetch()};
+    es.onmessage=e=>{try{sessApply(JSON.parse(e.data))}catch(_){}};
+    es.onerror=()=>{try{es.close()}catch(_){}
+      setTimeout(connect,retry);retry=Math.min(8000,retry*2)};
+  }catch(e){setTimeout(connect,retry);retry=Math.min(8000,retry*2)}};
+  connect();
+  setInterval(()=>{if(!document.hidden)sessFetch()},6000);
+  window.addEventListener('focus',sessFetch);
+  window.addEventListener('pageshow',sessFetch);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sessFetch()});
+}
+
+
+/* 灵动岛前台不显示/后台显示 v2700(koh,照 tvlive 看看):tvlive 是
+   video 元素,前台系统不挂岛;听听是 audio,前台也会挂。做法:存当前
+   metadata,v2800 回退清 metadata:实测岛仍在只剩系统图标,伤锁屏封面。
+   video 标签亦无效(WebKit 按音轨分类,无视频轨仍算音频挂岛;
+   加视频轨则后台暂停+破无损直出)。岛为 iOS 系统控制,保留 metadata。
+   artwork 用绝对地址+真实 sizes(tvlive kankan-17 经验)。 */
+window.__ttMSInfo=null;
+window.__ttMSSet=function(info){
+  window.__ttMSInfo=info;
+  if(!('mediaSession' in navigator))return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata(info);
+    navigator.mediaSession.playbackState=info._paused?'paused':'playing';
+  }catch(e){}
+};
+document.addEventListener('visibilitychange',()=>{
+  if(!('mediaSession' in navigator)||!window.__ttMSInfo)return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata(window.__ttMSInfo);
+    navigator.mediaSession.playbackState=
+      window.__ttMSInfo._paused?'paused':'playing';
+  }catch(e){}
+});
+window.addEventListener('pagehide',()=>{
+  if('mediaSession' in navigator&&window.__ttMSInfo){
+    try{navigator.mediaSession.metadata=new MediaMetadata(window.__ttMSInfo)}catch(e){}
+  }
+});
+
 async function syncInit(){
   try{
     const st=await(await api('/api/sync/state')).json();
@@ -3694,7 +3949,7 @@ async function syncInit(){
   const _syncPoll=()=>{if(document.hidden||syncRole==='active')return;
     api('/api/sync/state').then(r=>r.json()).then(st=>syncApply(st))
       .catch(()=>{})};
-  setInterval(_syncPoll,3000);
+  setInterval(_syncPoll,6000); /* SSE为主,轮询兜底降频防发热 */
   window.addEventListener('focus',_syncPoll);
   window.addEventListener('pageshow',_syncPoll);
   setInterval(()=>{if(syncRole==='remote'&&syncSt&&syncSt.playing&&
@@ -3726,10 +3981,11 @@ async function boot(){
 async function bootInner(){
   $('view').innerHTML='<div style="padding:48px 24px;text-align:center;color:var(--muted)">加载中…</div>';
   me=await(await fetch('/api/me')).json();
+  if(me.appearance&&me.appearance!==window.appearanceMode)window.applyAppearance(me.appearance);
   if(!me.user){showAuth();return}
   $('app').classList.add('show');$('app').style.display='';
   $('whoName').textContent=me.user;
-  $('whoRole').textContent=me.admin?'管理员 · 本地曲库':'本地曲库';
+  $('whoRole').textContent=me.admin?'管理员 · 家里硬盘曲库':'家里硬盘曲库';
   document.body.classList.toggle('isAdmin',!!me.admin);
   $('userBtn').textContent=(me.user||'音').slice(0,1).toUpperCase();
   if(me.admin){$('mAdmin').style.display='flex';$('mSources').style.display='flex';
@@ -3745,7 +4001,7 @@ async function bootInner(){
   const lossless=tracks.filter(t=>['FLAC','M4A','WAV'].includes(t.ext)).length;
   $('statTracks').textContent=tracks.length.toLocaleString()+' 首';
   $('statSub').innerHTML='可播 '+playableN.toLocaleString()+' 首<br>无损 '+lossless.toLocaleString()+' 首 · DSF 不可播 '+(tracks.length-playableN)+' 首';
-  render();restoreState().then(()=>syncInit());
+  render();restoreState().then(()=>{syncInit();sessInit()});
   if(me.onboard===false)openOnboard(0);
 }
 let authMode='login';
@@ -3954,20 +4210,20 @@ function renderHome(v){
   if($('emptyGuide'))$('emptyGuide').onclick=()=>openOnboard(0);
   if(hero&&$('heroPlay'))$('heroPlay').onclick=()=>{queue=playable(daily);qi=0;play()};
   if($('favPlayAll'))$('favPlayAll').onclick=()=>{queue=playable(home.favorites||[]);qi=0;play()};
-  if($('favOpen'))$('favOpen').onclick=()=>{playlistSel={title:'我的收藏',desc:'点爱心收藏的歌 · 存账号',list:(home.favorites||[])};render();window.scrollTo({top:0,behavior:'smooth'})};
-  if($('recOpen'))$('recOpen').onclick=()=>{playlistSel={title:'为你推荐',desc:'按你的播放习惯生成',list:home.recommend};render();window.scrollTo({top:0,behavior:'smooth'})};
+  if($('favOpen'))$('favOpen').onclick=()=>{saveNavScroll();playlistSel={title:'我的收藏',desc:'点爱心收藏的歌 · 存账号',list:(home.favorites||[])};render();window.scrollTo({top:0,behavior:'smooth'})};
+  if($('recOpen'))$('recOpen').onclick=()=>{saveNavScroll();playlistSel={title:'为你推荐',desc:'按你的播放习惯生成',list:home.recommend};render();window.scrollTo({top:0,behavior:'smooth'})};
   bindSongs([...daily,...home.recommend,...(home.favorites||[])]);
   bindCards([...home.top,...home.recent]);
   document.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
-    playlistSel=pls[+el.dataset.pl];render();window.scrollTo({top:0,behavior:'smooth'});
+    saveNavScroll();playlistSel=pls[+el.dataset.pl];render();window.scrollTo({top:0,behavior:'smooth'});
   });
   document.querySelectorAll('[data-artist]').forEach(el=>el.onclick=()=>{
-    view='artists';artistSel=el.dataset.artist;
+    saveNavScroll();view='artists';artistSel=el.dataset.artist;
     document.querySelectorAll('.tab,.navItem').forEach(x=>x.classList.toggle('on',x.dataset.v==='artists'));
     render();window.scrollTo({top:0,behavior:'smooth'});
   });
   document.querySelectorAll('[data-album]').forEach(el=>el.onclick=()=>{
-    view='albums';albumSel=el.dataset.album;
+    saveNavScroll();view='albums';albumSel=el.dataset.album;
     document.querySelectorAll('.tab,.navItem').forEach(x=>x.classList.toggle('on',x.dataset.v==='albums'));
     render();window.scrollTo({top:0,behavior:'smooth'});
   });
@@ -4102,7 +4358,7 @@ async function renderOnboard(){
     renderOnboard()};
 }
 
-/* 首页自定义 + 播放源独立页 v20261230-1630  */
+/* 首页自定义 + 播放源独立页 v20261230-1630 (koh) */
 async function saveLayout(){
   try{const r=await api('/api/home-layout',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({layout:homeLayout})});const j=await r.json();
@@ -4173,7 +4429,7 @@ function srcFormHTML(){
     <div><label>类型</label><select id="sfType">${Object.entries(SRC_TYPES).map(([k,n])=>
       `<option value="${k}" ${x.type===k?'selected':''}>${n}</option>`).join('')}</select></div>
     ${f('sfName','名字',x.name,'比如：群晖 NAS')}
-    <div class="full" data-sf="local">${f('sfPath','本地路径',x.path,'/data/music')}</div>
+    <div class="full" data-sf="local">${f('sfPath','路径（/mnt 下）',x.path,'/mnt/nas/music')}</div>
     <div data-sf="smb">${f('sfHost','SMB 主机',x.host,'192.168.1.10')}</div>
     <div data-sf="smb">${f('sfShare','共享名',x.share,'music')}</div>
     <div class="full" data-sf="smb">${f('sfSub','子文件夹（可空）',x.subpath,'无损音乐')}</div>
@@ -4221,7 +4477,7 @@ function renderSources(v){
    <div class="greet"><div class="hi">播放源编辑</div>
    <div class="sub">多个来源合并成一个曲库${scanning?' · 正在扫描…':''}</div></div>
    <div class="setCard glass"><div class="srcHead"><div class="nm">
-     <div class="t">${esc((srcData&&srcData.local&&srcData.local.name)||'本地音乐')}</div>
+     <div class="t">${esc((srcData&&srcData.local&&srcData.local.name)||'家里硬盘')}</div>
      <div class="s">${esc((srcData&&srcData.local&&srcData.local.path)||'')}</div></div>
      <span class="srcTag">默认源</span></div>
      <div class="srcMeta">${(srcData&&srcData.local&&srcData.local.count)||0} 首</div></div>
@@ -4297,7 +4553,7 @@ function render(){
       <img class="cover" loading="lazy" decoding="async" style="border-radius:50%" src="${coverUrl(t)}"
       onerror="this.onerror=null;this.src=PH">
       <div class="t">${esc(a)}</div><div class="s">${n} 首</div></div>`}).join('')+'</div>';
-    document.querySelectorAll('[data-artist]').forEach(el=>el.onclick=()=>{artistSel=el.dataset.artist;render();window.scrollTo(0,0)});
+    document.querySelectorAll('[data-artist]').forEach(el=>el.onclick=()=>{saveNavScroll();artistSel=el.dataset.artist;render();window.scrollTo(0,0)});
     return;
   }
   if(view==='albums'&&!albumSel){
@@ -4309,10 +4565,10 @@ function render(){
       return `<div class="card" data-album="${esc(k)}"><img class="cover" loading="lazy" decoding="async"
       src="${coverUrl(list[0])}" onerror="this.onerror=null;this.src=PH">
       <div class="t">${esc(al)}</div><div class="s">${esc(a)} · ${list.length} 首</div></div>`}).join('')+'</div>';
-    document.querySelectorAll('[data-album]').forEach(el=>el.onclick=()=>{albumSel=el.dataset.album;render();window.scrollTo(0,0)});
+    document.querySelectorAll('[data-album]').forEach(el=>el.onclick=()=>{saveNavScroll();albumSel=el.dataset.album;render();window.scrollTo(0,0)});
     return;
   }
-  let list=tracks,title='全部歌曲',kind='资料库',sub='本地曲库';
+  let list=tracks,title='全部歌曲',kind='资料库',sub='家里硬盘曲库';
   if(artistSel){list=tracks.filter(t=>t.artist===artistSel);title=artistSel;kind='歌手';
     sub=[...new Set(list.map(t=>t.album))].length+' 张专辑'}
   if(albumSel){const[a,al]=albumSel.split('\n');
@@ -4347,6 +4603,32 @@ function render(){
   };
 }
 
+/* ALAC 转码缓存 v20270101-0600:Chrome 无 ALAC 解码,Safari 有。
+   不支持的浏览器播 M4A 时走服务端 FLAC 缓存,转码中给提示并轮询。 */
+const ALAC_OK=(()=>{try{const a=document.createElement('audio');
+  return !!(a.canPlayType('audio/mp4; codecs="alac"')||a.canPlayType('audio/x-m4a; codecs="alac"'))}catch(e){return true}})();
+function needFlac(t){return t&&t.ext==='M4A'&&!ALAC_OK}
+function streamUrl(t){return '/api/stream?id='+t.id+(needFlac(t)?'&fmt=flac':'')}
+async function ensureStream(t){
+  if(!needFlac(t))return true;
+  for(let i=0;i<60;i++){
+    try{const r=await fetch('/api/transcode?id='+t.id);const j=await r.json();
+      if(j.status==='ready')return true;
+      if(j.status==='unavailable'){if(typeof toast==='function')toast('这首 ALAC 转码缓存还没就绪,稍后再试');return false}
+      if(i===0&&typeof toast==='function')toast('正在转码无损 FLAC,稍等…');
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,2000));
+    if(!queue[qi]||queue[qi].id!==t.id)return false;
+  }
+  return false;
+}
+/* 列表滚动恢复 v20270101-0600:进详情前存原界面滚动+横滑位置,返回恢复 */
+let _navSave=null;
+function saveNavScroll(){_navSave={y:window.scrollY,
+  hs:[...document.querySelectorAll('.row')].map(el=>el.scrollLeft)}}
+function restoreNavScroll(){if(!_navSave)return;const s=_navSave;_navSave=null;
+  requestAnimationFrame(()=>{window.scrollTo(0,s.y);
+    document.querySelectorAll('.row').forEach((el,i)=>{if(s.hs[i]!=null)el.scrollLeft=s.hs[i]})})}
 /* ---------- playback ---------- */
 function setAccentFromCover(url){
   const img=new Image();
@@ -4364,7 +4646,7 @@ function setAccentFromCover(url){
       document.body.classList.toggle('coverLight',!!coverLight);
       document.body.classList.toggle('coverDark',!coverLight);
       if(typeof syncMode==='function')try{syncMode()}catch(e){}
-      const light=matchMedia('(prefers-color-scheme: light)').matches;
+      const light=isLightMode();
       if(!n){const root0=document.documentElement.style;
         root0.setProperty('--coverAccent',light?'#3a3a3c':'#f5f5f7');
         root0.setProperty('--coverAccentSoft',light?'rgba(23,23,28,.09)':'rgba(255,255,255,.16)');
@@ -4388,24 +4670,64 @@ function setAccentFromCover(url){
       root.setProperty('--coverAccent',acc);
       root.setProperty('--coverAccentSoft',`hsl(${h|0} ${sat*100|0}% ${light?48:55}% / ${light?.16:.22})`);
       root.setProperty('--coverAccentLine',`hsl(${h|0} ${sat*100|0}% ${light?42:65}% / .38)`);
-      document.querySelectorAll('meta[name=theme-color]').forEach(tc=>tc.content=bg);
+      if(document.body.classList.contains('fullOpen'))document.querySelectorAll('meta[name=theme-color]').forEach(tc=>tc.content=bg);
     }catch(e){}
   };
   img.src=url;
 }
 
-try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{
+try{window.addEventListener('tt-appearance-change',()=>{
   if(typeof queue!=='undefined'&&queue[qi])setAccentFromCover(coverUrl(queue[qi]));
   else{const r=document.documentElement.style;
-    r.setProperty('--pageBg',matchMedia('(prefers-color-scheme: light)').matches?'#f4f4f6':'#0a0a0c')}})}catch(e){}
-let artFlip=false,_pendingArt=null;
+    r.setProperty('--pageBg',isLightMode()?'#f4f4f6':'#0a0a0c')}})}catch(e){}
+let artFlip=false,_pendingArt=null;const _artCache=new Map();
+/* 发热优化 v20270101-1000:背景封面预渲染成 96px 静态模糊图再铺满,
+   不再让 GPU 对全屏大图实时 blur(40px);效果原样(同饱和/压暗),
+   切歌交叉淡入不变。跨域画布污染时回退原图+CSS 模糊。 */
+/* 真高斯模糊 v20270101-1800(koh):iOS Safari 不支持 canvas ctx.filter,
+   旧版 blur 被忽略只剩缩小拉大=马赛克。改逐像素滑动窗口盒式模糊三遍
+   (高斯近似)在 512px 画布静态预渲染一次,切歌算一次,不实时算不发热。 */
+function _gaussCanvas(c,radius){
+  const w=c.width,h=c.height,x=c.getContext('2d'),r=radius,div=2*r+1;
+  let src=x.getImageData(0,0,w,h),dst=x.createImageData(w,h);
+  const horiz=(s,d)=>{const sd=s.data,dd=d.data;
+    for(let y=0;y<h;y++){const row=y*w*4;let R=0,G=0,B=0;
+      for(let k=-r;k<=r;k++){const i=row+Math.min(w-1,Math.max(0,k))*4;R+=sd[i];G+=sd[i+1];B+=sd[i+2]}
+      for(let p=0;p<w;p++){const o=row+p*4;dd[o]=R/div;dd[o+1]=G/div;dd[o+2]=B/div;dd[o+3]=255;
+        const i1=row+Math.max(0,p-r)*4,i2=row+Math.min(w-1,p+r+1)*4;
+        R+=sd[i2]-sd[i1];G+=sd[i2+1]-sd[i1+1];B+=sd[i2+2]-sd[i1+2]}}};
+  const vert=(s,d)=>{const sd=s.data,dd=d.data;
+    for(let xx=0;xx<w;xx++){const col=xx*4;let R=0,G=0,B=0;
+      for(let k=-r;k<=r;k++){const i=Math.min(h-1,Math.max(0,k))*w*4+col;R+=sd[i];G+=sd[i+1];B+=sd[i+2]}
+      for(let p=0;p<h;p++){const o=p*w*4+col;dd[o]=R/div;dd[o+1]=G/div;dd[o+2]=B/div;dd[o+3]=255;
+        const i1=Math.max(0,p-r)*w*4+col,i2=Math.min(h-1,p+r+1)*w*4+col;
+        R+=sd[i2]-sd[i1];G+=sd[i2+1]-sd[i1+1];B+=sd[i2+2]-sd[i1+2]}}};
+  for(let i=0;i<3;i++){horiz(src,dst);vert(dst,src)}
+  x.putImageData(src,0,0);return c;
+}
+function _preBlur(pre){
+  try{
+    const c=document.createElement('canvas');c.width=c.height=512;
+    const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    const sc=Math.max(512/pre.naturalWidth,512/pre.naturalHeight);
+    const w=pre.naturalWidth*sc,h=pre.naturalHeight*sc;
+    x.drawImage(pre,(512-w)/2,(512-h)/2,w,h);
+    _gaussCanvas(c,34);
+    return c.toDataURL('image/jpeg',.92);
+  }catch(e){return null}
+}
 function setFullArt(url){
   if(document.body.classList.contains('fullAnimating')||
      document.body.classList.contains('fullDragging')){_pendingArt=url;return}
   const show=$(artFlip?'artA':'artB'),hide=$(artFlip?'artB':'artA');artFlip=!artFlip;
+  const swap=src=>{show.src=src;show.classList.toggle('pre',src!==url);
+    show.classList.add('on');hide.classList.remove('on')};
+  if(_artCache.has(url)){swap(_artCache.get(url));return}
   const pre=new Image();
-  const swap=()=>{show.src=url;show.classList.add('on');hide.classList.remove('on')};
-  pre.onload=()=>{if(pre.decode)pre.decode().then(swap).catch(swap);else swap()};
+  pre.onload=()=>{const d=_preBlur(pre);
+    if(d){if(_artCache.size>24)_artCache.clear();_artCache.set(url,d);swap(d)}
+    else if(pre.decode)pre.decode().then(()=>swap(url)).catch(()=>swap(url));
+    else swap(url)};
   pre.onerror=()=>{show.classList.remove('on')};
   pre.src=url;
 }
@@ -4422,7 +4744,7 @@ function renderQueue(){
     qi=+el.dataset.qi;play();
   });
 }
-/* restore-play fix v20261230-0955 : iOS does not load a src set
+/* restore-play fix v20261230-0955 (koh): iOS does not load a src set
    without a gesture (preload ignored), so restored track sat at
    0:00/-0:00 and first tap did nothing; next track (gesture) worked.
    Explicit load(), keep pending seek until metadata, refresh UI on
@@ -4435,13 +4757,24 @@ function applyPendingSeek(){
   }
   if(typeof updateProgress==='function')updateProgress();
 }
+function markPlayingInPlace(){
+  const id=curId();
+  document.querySelectorAll('.song[data-id]').forEach(el=>el.classList.toggle('playing',el.dataset.id===id));
+  document.querySelectorAll('#queueList .song[data-qi]').forEach(el=>el.classList.toggle('playing',+el.dataset.qi===qi));
+}
 async function play(opts={}){
   const t=queue[qi];if(!t)return;
+  const _gen=window._playGen=(window._playGen||0)+1;
   window._loadedId=t.id;
   window._lastLrc=-999;
   _pendingSeek=opts.restore?(opts.time||0):0;
-  audio.src='/api/stream?id='+t.id;
-  try{audio.load()}catch(e){}
+  if(opts.mirror){/* v2600 镜像端不加载音频流,只更新界面,接管播放时再加载 */
+    try{audio.removeAttribute('src');audio.load()}catch(e){}
+  }else{
+    if(needFlac(t)){const ok=await ensureStream(t);if(!ok||!queue[qi]||queue[qi].id!==t.id)return}
+    audio.src=streamUrl(t);
+    try{audio.load()}catch(e){}
+  }
   _needLoad=!!opts.restore;
   $('player').classList.add('show');document.body.classList.add('hasPlayer');
   $('pTitle').textContent=t.title;$('pSub').textContent=subOf(t);
@@ -4453,11 +4786,13 @@ async function play(opts={}){
    _pre.onerror=_set;_pre.src=_cu;}
   $('fMiniTitle').textContent=t.title;$('fMiniSub').textContent=t.artist;syncFav();
   $('fTitle').textContent=t.title;$('fSub').textContent=subOf(t,true);
-  setAccentFromCover(coverUrl(t));setFullArt(coverUrl(t));
+  setAccentFromCover(coverUrl(t));if(document.body.classList.contains('fullOpen'))setFullArt(coverUrl(t));else _pendingArt=coverUrl(t);
   document.title=t.title+' - '+t.artist;
   if('mediaSession' in navigator){
-    navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,
-      album:t.album,artwork:[{src:coverUrl(t),sizes:'512x512'}]});
+    window.__ttMSSet({title:t.title,artist:t.artist,album:t.album,
+      _paused:!!opts.restore,
+      artwork:[{src:new URL(coverUrl(t),location.href).href,sizes:'512x512',type:'image/jpeg'},
+               {src:new URL('/tingting-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.setActionHandler('previoustrack',()=>{qi=Math.max(0,qi-1);play()});
     navigator.mediaSession.setActionHandler('nexttrack',()=>next(false));
     /* v20261230-1820 锁屏同步当前库:切回音乐恢复音乐键位/状态,
@@ -4467,7 +4802,7 @@ async function play(opts={}){
     navigator.mediaSession.setActionHandler('seekbackward',d=>{audio.currentTime=Math.max(0,audio.currentTime-((d&&d.seekOffset)||10))});
     navigator.mediaSession.setActionHandler('seekforward',d=>{audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+((d&&d.seekOffset)||10))});
     navigator.mediaSession.setActionHandler('seekto',d=>{if(d&&d.seekTime!=null)audio.currentTime=d.seekTime});
-    navigator.mediaSession.playbackState=opts.restore?'paused':'playing';
+    if(document.hidden)navigator.mediaSession.playbackState=opts.restore?'paused':'playing';
   }
   if(opts.restore){
     applyPendingSeek();
@@ -4478,18 +4813,16 @@ async function play(opts={}){
   if(!opts.restore)saveState(true);
   if(!opts.restore)api('/api/played',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:t.id})}).then(()=>api('/api/home').then(r=>r.json())
-    .then(h=>{home=cleanHome(h);
-      const _r=()=>{if(view==='home'&&!playlistSel&&!$('q').value&&
-        !document.body.classList.contains('fullAnimating'))render()};
-      if(window.requestIdleCallback)requestIdleCallback(_r,{timeout:900});else setTimeout(_r,120);
-    }).catch(()=>{}));
-  const j=await(await api('/api/lyrics?id='+t.id)).json();
+    .then(h=>{home=cleanHome(h)}).catch(()=>{}));
+  const j=await(await api('/api/lyrics?id='+t.id)).json().catch(()=>({}));
+  if(_gen!==window._playGen)return; /* 连切:旧歌词回来直接丢,不覆盖新歌 */
   currentLrc=j.lrc||'';currentLrcSource=j.source||'';_offCache[t.id]=+j.offset||0;lyrOffset=_offCache[t.id];{const _cv=$('eCalVal');if(_cv)_cv.textContent=fmtOff(lyrOffset)}
   $('lyricSrc').textContent='';
   lrcLines=parseLrc(currentLrc);
   $('lyrics').innerHTML=lrcLines.length?
-    lrcLines.map((l,i)=>`<div data-i="${i}">${esc(l.text)}</div>`).join(''):
+    lyrIntroHTML()+lrcLines.map((l,i)=>`<div data-i="${i}">${esc(l.text)}</div>`).join(''):
     '<div>暂无歌词，点编辑可刮削</div>';
+  window._lastLrc=-999;requestAnimationFrame(()=>{applyIntro();introLoop();updateProgress()});
   if(isDesktopLyrics()){window._lyrManual=false;$('lyrics').classList.remove('lyrManual');
     $('lyrics').scrollTop=0;window._lastLrc=-999}
   applyPendingSeek();
@@ -4497,9 +4830,7 @@ async function play(opts={}){
     requestAnimationFrame(()=>{scrollLyricsToCurrent('instant');updateProgress()});
   /* defer full home re-render + queue build: they used to land in the
      same frames as tap-to-open, causing dropped frames/ghosting */
-  const _rerender=()=>{const y=window.scrollY;render();window.scrollTo(0,y);renderQueue()};
-  if(window.requestIdleCallback)requestIdleCallback(_rerender,{timeout:600});
-  else setTimeout(_rerender,60);
+  markPlayingInPlace();if($('queue').classList.contains('show'))renderQueue();
 }
 function next(auto){
   if(!queue.length)return;
@@ -4524,7 +4855,7 @@ document.querySelectorAll('.cPlay').forEach(b=>b.onclick=e=>{
   if(audio.readyState<1||!isFinite(audio.duration)){
     if(audio.currentTime>0&&!_pendingSeek)_pendingSeek=audio.currentTime;
     const t=queue[qi];
-    if(t&&(!audio.src||audio.readyState<1)){audio.src='/api/stream?id='+t.id}
+    if(t&&(!audio.src||audio.readyState<1)){audio.src=streamUrl(t)}
     try{audio.load()}catch(err){}
     _needLoad=false;
     const go=()=>{applyPendingSeek();audio.play().catch(()=>{})};
@@ -4567,13 +4898,13 @@ const _seekEls=[...document.querySelectorAll('.seek')],_tCur=[...document.queryS
  _tDur=[...document.querySelectorAll('.tDur')],_tRem=[...document.querySelectorAll('.tRem')];
 document.addEventListener('visibilitychange',()=>{
   document.body.classList.toggle('perfPaused',document.hidden)});
-/* desktop lyrics follow v20261230-1110 : auto-scroll was gated
+/* desktop lyrics follow v20261230-1110 (koh): auto-scroll was gated
    on body.lyrFocus, which desktop never gets (lyrics always split),
    so highlight moved but viewport stayed on the credits. Desktop
    (>=1024 & >520 tall) now follows the current line; phone paths
    unchanged. */
 function isDesktopLyrics(){return matchMedia('(min-width:1024px) and (min-height:521px)').matches}
-/* v1420 smooth lyric scroll ( desktop jumpy). Native
+/* v1420 smooth lyric scroll (koh: desktop jumpy). Native
    scrollTo({behavior:'smooth'}) + CSS scroll-behavior:smooth
    double-drives and Safari restarts a short ease every line,
    repainting blurred lines = jumpy. Desktop now uses one rAF
@@ -4604,13 +4935,87 @@ function lyrScrollTo(c,target,behavior){
   if(window._lyrRaf){cancelAnimationFrame(window._lyrRaf);window._lyrRaf=0}
   c.scrollTo({top:Math.max(0,target),behavior:behavior||'auto'});
 }
-function scrollLyricsToCurrent(behavior){
-  const c=$('lyrics'),lines=c.children;if(!lines.length)return;
-  let cur=-1;const _lp=posNow()+lyrOffset;for(let i=0;i<lrcLines.length;i++){if(_lp>=lrcLines[i].t)cur=i;else break}
-  if(cur<0||!lines[cur]){lyrScrollTo(c,0,behavior);return}
-  lyrScrollTo(c,lines[cur].offsetTop-c.clientHeight*0.34,behavior||'smooth');
+
+/* 歌词前奏 v20270101-0900(koh):前奏时歌词从底部三分之一缓升,
+   开口第一句正好到位(34%锚点)高亮,顶部4个KTV倒数点逐个消失。
+   只限第一句之前,正文仍逐句滚动(句间连续滚动koh否过)。 */
+/* koh红线:歌词从屏幕上部三分之一开始,锚点按屏幕高算而非容器高 */
+function lyrAnchorY(c){const H=c.clientHeight;if(!H)return 0;
+  const y=window.innerHeight*0.34-c.getBoundingClientRect().top;
+  return Math.max(H*0.16,Math.min(H*0.58,y));}
+function lyrEls(){return [...$('lyrics').querySelectorAll('div[data-i]')]}
+function lyrIntroHTML(){return '<div class="lyrIntro" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'}
+let _introRaf=0;
+function introState(){
+  if(!lrcLines.length)return null;
+  const t0=lrcLines[0].t;if(t0<2.5)return null;
+  const p=(posNow()+lyrOffset)/t0;
+  if(p>=1)return null;
+  return{t0,p:Math.max(0,p)};
 }
-/* lyric scroll restored v20261230-1460 : continuous interpolation felt strange; back to discrete per-line smooth scroll (v1420). Calibration offset kept. */
+let _introCache=null;
+function applyIntro(){
+  const c=$('lyrics');
+  if(!_introCache||_introCache.c!==c||!_introCache.sp||!_introCache.sp.isConnected)
+    _introCache={c,sp:c.querySelector('.lyrIntro'),lines:lyrEls(),dots:null,base:null,lastP:-1};
+  const sp=_introCache.sp,lines=_introCache.lines;
+  if(!sp||!lines.length)return false;
+  const st=introState();
+  if(!st){
+    sp.classList.add('done');c.classList.remove('introOn');
+    if(sp.dataset.used&&c.clientHeight){
+      const base=lines[0].offsetTop-sp.offsetHeight;
+      sp.style.height=Math.max(0,lyrAnchorY(c)-base)+'px';
+    }
+    lines[0].style.removeProperty('filter');
+    lines[0].style.removeProperty('opacity');
+    return false;
+  }
+  if(Math.abs(st.p-_introCache.lastP)<0.0015&&sp.style.height)return true;
+  _introCache.lastP=st.p;
+  sp.dataset.used=1;sp.classList.remove('done');c.classList.add('introOn');
+  const H=c.clientHeight;if(!H)return true;
+  if(window._lyrManual)return true;
+  if(_introCache.base==null||_introCache.H!==H||_introCache.base>H*0.5){
+    _introCache.base=lines[0].offsetTop-sp.offsetHeight;_introCache.H=H}
+  const base=_introCache.base;
+  const e=st.p*st.p*(3-2*st.p);
+  const _ay=lyrAnchorY(c);const targetY=_ay+H*0.20*(1-e);
+  sp.style.height=Math.max(0,targetY-base)+'px';
+  c.scrollTop=0;
+  lines[0].style.setProperty('filter','blur('+(2.6*(1-e)).toFixed(2)+'px)','important');
+  lines[0].style.setProperty('opacity',(0.33+0.67*e).toFixed(3),'important');
+  (_introCache.dots||(_introCache.dots=[...sp.querySelectorAll('i')])).forEach((d,i)=>{
+    const dp=Math.min(1,Math.max(0,st.p*4-i));
+    d.style.opacity=String(1-dp);
+    d.style.transform='scale('+(1-0.45*dp).toFixed(3)+')';
+  });
+  return true;
+}
+function introLoop(){
+  if(_introRaf)return;
+  /* 发热优化:缓升很慢,20fps 与 60fps 肉眼无差;隐藏/暂停即停 */
+  let last=0;
+  const step=ts=>{
+    _introRaf=0;
+    if(document.hidden)return;
+    if(ts-last<(isDesktopLyrics()?66:50)){_introRaf=requestAnimationFrame(step);return}
+    last=ts;
+    const playing=!audio.paused||(syncRole==='remote'&&syncSt&&syncSt.playing);
+    const visible=document.body.classList.contains('lyrFocus')||
+      (document.body.classList.contains('fullOpen')&&
+       (isDesktopLyrics()||matchMedia('(orientation:landscape)').matches));
+    if(applyIntro()&&playing&&visible)_introRaf=requestAnimationFrame(step);
+  };
+  _introRaf=requestAnimationFrame(step);
+}
+function scrollLyricsToCurrent(behavior){
+  const c=$('lyrics'),lines=lyrEls();if(!lines.length)return;
+  let cur=-1;const _lp=posNow()+lyrOffset;for(let i=0;i<lrcLines.length;i++){if(_lp>=lrcLines[i].t)cur=i;else break}
+  if(cur<0||!lines[cur]){applyIntro();introLoop();return}
+  lyrScrollTo(c,lines[cur].offsetTop-lyrAnchorY(c),behavior||'smooth');
+}
+/* lyric scroll restored v20261230-1460 (koh): continuous interpolation felt strange; back to discrete per-line smooth scroll (v1420). Calibration offset kept. */
 function updateProgress(){
   const _pos=posNow(),_dur=durNow();
   const p=_dur?_pos/_dur*1000:0;
@@ -4620,30 +5025,40 @@ function updateProgress(){
   _tCur.forEach(el=>{if(el.textContent!==tc)el.textContent=tc});
   _tDur.forEach(el=>{if(el.textContent!==td)el.textContent=td});
   _tRem.forEach(el=>{if(el.textContent!==tr)el.textContent=tr});
+  if(window._lyrManual&&!window._lyrTouching&&Date.now()-(window._lyrManualAt||0)>4000&&window._lyrManualForceOff)window._lyrManualForceOff();
   let cur=-1;const _lpos=_pos+lyrOffset;for(let i=0;i<lrcLines.length;i++){if(_lpos>=lrcLines[i].t)cur=i;else break}
+  if(cur<0)introLoop();else applyIntro();
   if(document.body.classList.contains('fullAnimating')){
     /* v1350: no lyric class/filter/scroll repaint mid-switch;
        _lastLrc stays stale so the next tick after landing applies */
   }else if(cur!==window._lastLrc){
-    const lines=$('lyrics').children;
-    for(let i=0;i<lines.length;i++){const el=lines[i];
-      el.classList.toggle('cur',i===cur);
-      el.classList.toggle('near1',Math.abs(i-cur)===1);
-      el.classList.toggle('near2',Math.abs(i-cur)===2);
-      if(!window._lyrManual)el.dataset.d=cur<0?6:Math.min(6,Math.abs(i-cur));
-    }
-    if(cur>=0&&lines[cur]&&(document.body.classList.contains('lyrFocus')||(isDesktopLyrics()&&document.body.classList.contains('fullOpen')))&&!window._lyrManual){
+    const lines=lyrEls(),_prev=window._lastLrc;
+    /* v1500: only prev/cur +-7 lines change distance; far lines keep
+       d=6, so weak machines repaint ~15 lines per line-change,
+       not the whole lyric sheet. Full pass only on reset/seek-in. */
+    const _upd=i=>{if(i<0||i>=lines.length)return;const el=lines[i];
+      const _c=i===cur,_n1=Math.abs(i-cur)===1,_n2=Math.abs(i-cur)===2;
+      if(el.classList.contains('cur')!==_c)el.classList.toggle('cur',_c);
+      if(el.classList.contains('near1')!==_n1)el.classList.toggle('near1',_n1);
+      if(el.classList.contains('near2')!==_n2)el.classList.toggle('near2',_n2);
+      if(!window._lyrManual){const d=String(cur<0?Math.min(6,i+3):Math.min(6,Math.abs(i-cur)));
+        if(el.dataset.d!==d)el.dataset.d=d}};
+    if(_prev<-10||cur<0){for(let i=0;i<lines.length;i++)_upd(i)}
+    else{for(let i=_prev-7;i<=_prev+7;i++)_upd(i);
+         for(let i=cur-7;i<=cur+7;i++)_upd(i)}
+    if(cur>=0&&lines[cur]&&(document.body.classList.contains('lyrFocus')||(document.body.classList.contains('fullOpen')&&(isDesktopLyrics()||matchMedia('(orientation:landscape)').matches)))&&!window._lyrManual){
       const c=$('lyrics');window._lyrScrollAt=Date.now();
-      lyrScrollTo(c,lines[cur].offsetTop-c.clientHeight*0.34,'smooth')}
+      lyrScrollTo(c,lines[cur].offsetTop-lyrAnchorY(c),'smooth')}
     window._lastLrc=cur;
+    if(window._lyrManual&&window._lyrManualRefresh)window._lyrManualRefresh();
   }else if(cur>=0&&isDesktopLyrics()&&document.body.classList.contains('fullOpen')
-      &&!window._lyrManual&&Date.now()-(window._lyrScrollAt||0)>1200){
+      &&!window._lyrManual&&Date.now()-(window._lyrScrollAt||0)>2500){
     /* same line but viewport lost it (resize/reopen/seek): re-centre */
-    const c=$('lyrics'),el=c.children[cur];
+    const c=$('lyrics'),el=(_introCache&&_introCache.lines[cur])||lyrEls()[cur];
     if(el){const y=el.offsetTop-c.scrollTop;
       if(y<c.clientHeight*0.12||y>c.clientHeight*0.72){
         window._lyrScrollAt=Date.now();
-        lyrScrollTo(c,el.offsetTop-c.clientHeight*0.34,'smooth')}}
+        lyrScrollTo(c,el.offsetTop-lyrAnchorY(c),'smooth')}}
   }
 }
 ['loadedmetadata','durationchange','canplay','seeked'].forEach(ev=>
@@ -4674,7 +5089,7 @@ audio.ontimeupdate=()=>{saveState(false);updateProgress();
       if(!window._lyrManual)el.dataset.d=cur<0?6:Math.min(6,Math.abs(i-cur));
     }
     if(cur>=0&&lines[cur]&&(document.body.classList.contains('lyrFocus')||(isDesktopLyrics()&&document.body.classList.contains('fullOpen')))&&!window._lyrManual){
-      const c=$('lyrics');c.scrollTo({top:Math.max(0,lines[cur].offsetTop-c.clientHeight*0.34),behavior:'smooth'})}
+      const c=$('lyrics');c.scrollTo({top:Math.max(0,lines[cur].offsetTop-lyrAnchorY(c)),behavior:'smooth'})}
     window._lastLrc=cur;
   }
 }};
@@ -4768,20 +5183,29 @@ function springFull(from,vel,target,k,c,onDone,durMs){
     {transform:fromT,opacity:1},
     {transform:toT,opacity:closing?0:1}
   ],{duration:dur,easing:'cubic-bezier(.32,.72,.24,1)',fill:'forwards'});
-  _fullAnim.onfinish=()=>{_fullAnim=null;onDone&&onDone()};
+  let _done=false;const _fin=()=>{if(_done)return;_done=true;_fullAnim=null;onDone&&onDone()};
+  _fullAnim.onfinish=_fin;_fullAnim.oncancel=_fin;
+  setTimeout(_fin,dur+400);
 }
-let _fullOpening=false;
+let _fullOpening=false,_fullOpenAt=0,_fullCloseAt=0,_reopenAfterClose=false;
 function openFull(){
-  if(_fullClosing||_fullOpening||document.body.classList.contains('fullOpen'))return;
-  _fullOpening=true;
+  if(document.body.classList.contains('fullOpen')&&!_fullClosing)return;
+  if(_fullClosing){_reopenAfterClose=true;
+    if(Date.now()-_fullCloseAt<900)return;
+    _fullClosing=false;_reopenAfterClose=false;
+    const _f=$('full');_f.getAnimations().forEach(a=>a.cancel());
+    _f.classList.remove('show');_f.style.transform='';_f.style.opacity='';
+    document.body.classList.remove('fullOpen','fullAnimating','appHidden','lyrFocus')}
+  if(_fullOpening&&Date.now()-_fullOpenAt<900)return;
+  _fullOpening=true;_fullOpenAt=Date.now();
   savedScrollY=window.scrollY;
   const desk=_deskTrans(),dur=_reduced?1:(desk?240:300);
   /* v1350: lyric position/classes settled synchronously BEFORE the
      animation clock starts (was a rAF landing mid-flight = layout +
      filtered-lyrics repaint while the sheet moved). The sheet is
      display:block/opacity:0, so this layout is already warm. */
-  if(isDesktopLyrics()){window._lyrManual=false;$('lyrics').classList.remove('lyrManual');
-    window._lastLrc=-999;scrollLyricsToCurrent('instant');updateProgress()}
+  if(isDesktopLyrics()){try{window._lyrManual=false;$('lyrics').classList.remove('lyrManual');
+    window._lastLrc=-999;scrollLyricsToCurrent('instant');updateProgress()}catch(_){}}
   document.body.classList.remove('lyrFocus','appHidden');
   document.body.classList.add('fullOpen','fullAnimating');
   const f=$('full');
@@ -4803,6 +5227,8 @@ function openFull(){
     _appHideTimer=setTimeout(()=>{if(document.body.classList.contains('fullOpen'))
       document.body.classList.add('appHidden')},90)}
   _fullAnim=anim;
+  setTimeout(()=>{_fullOpening=false},dur+500);
+  anim.oncancel=()=>{_fullOpening=false};
   anim.onfinish=()=>{
     if(_fullAnim===anim)_fullAnim=null;
     /* cleanup split across frames, nothing heavy in the landing
@@ -4852,11 +5278,16 @@ function _finishClose(){
      hidden by fullOpen, f2 reveal chrome with its own short
      fade/rise instead of popping. No body un-fix / scrollTo
      reflow (lock was never applied). */
+  setTimeout(()=>{
+    if(!document.body.classList.contains('fullOpen')){
+      _fullClosing=false;_fullOpening=false;
+      if(_reopenAfterClose){_reopenAfterClose=false;openFull()}}},700);
   requestAnimationFrame(()=>{
     document.body.classList.remove('fullAnimating');
     requestAnimationFrame(()=>{
       document.body.classList.remove('fullOpen');
       _fullClosing=false;_fullOpening=false;
+      if(_reopenAfterClose){_reopenAfterClose=false;setTimeout(openFull,30)}
       [$('player'),$('bottomNav')].forEach(el=>{
         if(!el)return;
         el.getAnimations().forEach(a=>{
@@ -4868,7 +5299,7 @@ function _finishClose(){
 }
 function closeFull(fromDy){
   if(_fullClosing||!document.body.classList.contains('fullOpen'))return;
-  _fullClosing=true;
+  _fullClosing=true;_fullCloseAt=Date.now();
   document.body.classList.remove('fullDragging');
   const f=$('full');f.style.transition='none';
   const desk=_deskTrans(),dur=_reduced?1:(desk?240:300);
@@ -4900,49 +5331,94 @@ function closeFull(fromDy){
   else start();
 }
 $('pTop').onclick=openFull;
+document.addEventListener('pointerdown',e=>{
+  if(_fullClosing&&!e.target.closest('#fHomeBtn,#grabBar'))_reopenAfterClose=true;
+},true);
 $('grabBar').onclick=closeFull;
-function toggleLyrics(){if(isDesktopLyrics()){document.body.classList.remove('lyrFocus');window._lyrManual=false;scrollLyricsToCurrent('smooth');return}document.body.classList.toggle('lyrFocus')}
-/* Manual lyric scrolling: all lines sharp while scrolling, light blur
-   returns ~3.5s after the user stops. Auto-scroll (ontimeupdate) is
-   paused meanwhile so it never fights the user's finger. Programmatic
-   smooth scrolls don't set this — only real touch/wheel/pointer input. */
+function toggleLyrics(){if(isDesktopLyrics()){document.body.classList.remove('lyrFocus');window._lyrManual=false;if(window._clearLyrManualStyles)window._clearLyrManualStyles();window._lastLrc=-999;scrollLyricsToCurrent('smooth');return}document.body.classList.toggle('lyrFocus');applyIntro();introLoop()}
+/* Manual lyric scrolling Apple-Music style v20270101-2200 (koh):
+   blur/opacity gradient moves continuously with scroll position —
+   lines near the anchor are sharp, farther lines fade/blur by pixel
+   distance (interpolated, not integer steps), so the sharp zone
+   follows the finger. Singing line stays highlighted. ~3.5s after
+   release, auto-follow resumes. Perf: line offsets cached once per
+   manual session, binary search anchor, rAF-throttled, only anchor
+   +-9 lines (+singing line) written, unchanged values skipped. */
 (function(){
   const box=$('lyrics');let timer=null,touching=false,raf=0;
+  let _lines=null,_tops=null,_hts=null,_styled=new Set(),_vals=new Map();
+  const BLUR=[0,1.1,2.2,3.4,4.6,5.8,7],OPA=[1,.62,.44,.32,.23,.16,.11];
+  const lerp=(tab,d)=>{const i=Math.min(5,Math.floor(d)),f=Math.min(1,d-i);
+    return tab[i]+(tab[i+1]-tab[i])*f};
+  function cacheLines(){
+    const lines=lyrEls();
+    if(_lines&&_lines.length===lines.length&&_lines[0]===lines[0])return;
+    _lines=lines;_tops=lines.map(el=>el.offsetTop);
+    _hts=lines.map(el=>el.offsetHeight);_styled.clear();_vals.clear();
+  }
+  function paint(i,blur,opa){
+    const el=_lines[i];if(!el)return;
+    const prev=_vals.get(i);
+    if(prev&&Math.abs(prev[0]-blur)<.04&&Math.abs(prev[1]-opa)<.008)return;
+    _vals.set(i,[blur,opa]);_styled.add(i);
+    el.style.setProperty('filter','blur('+blur.toFixed(2)+'px)','important');
+    el.style.setProperty('opacity',opa.toFixed(3),'important');
+  }
   function updateFocus(){
-    raf=0;const lines=box.children;if(!lines.length)return;
-    const anchor=box.scrollTop+box.clientHeight*0.34;
-    let best=0,bd=1e18;
-    for(let i=0;i<lines.length;i++){
-      const c=lines[i].offsetTop+lines[i].offsetHeight/2;
-      const d=Math.abs(c-anchor);if(d<bd){bd=d;best=i}
+    raf=0;if(!window._lyrManual)return;
+    cacheLines();if(!_lines.length)return;
+    const anchor=box.scrollTop+lyrAnchorY(box);
+    let lo=0,hi=_lines.length-1,best=0;
+    while(lo<=hi){const mid=(lo+hi)>>1;
+      if(_tops[mid]+_hts[mid]/2<anchor){best=mid;lo=mid+1}else hi=mid-1}
+    const unit=Math.max(36,_hts[best]||44);
+    const cur=window._lastLrc;
+    for(let i=Math.max(0,best-9);i<=Math.min(_lines.length-1,best+9);i++){
+      const dist=Math.abs(_tops[i]+_hts[i]/2-anchor)/unit;
+      let blur=lerp(BLUR,Math.min(6,dist)),opa=lerp(OPA,Math.min(6,dist));
+      if(i===best){blur=0;opa=1}
+      else if(i===cur){blur=Math.min(blur,.35);opa=Math.max(opa,.96)}
+      paint(i,blur,opa);
     }
-    for(let i=0;i<lines.length;i++)
-      lines[i].dataset.d=Math.min(6,Math.abs(i-best));
+    if(cur>=0&&Math.abs(cur-best)>9)paint(cur,.35,.96);
   }
   function queueFocus(){if(!raf)raf=requestAnimationFrame(updateFocus)}
+  function clearStyles(){
+    if(_lines)_styled.forEach(i=>{const el=_lines[i];if(!el)return;
+      el.style.removeProperty('filter');el.style.removeProperty('opacity')});
+    _styled.clear();_vals.clear();
+  }
+  window._lyrManualRefresh=queueFocus;
+  window._clearLyrManualStyles=()=>{clearStyles();box.classList.remove('lyrManual')};
   function manualOn(){
     if(window._lyrRaf){cancelAnimationFrame(window._lyrRaf);window._lyrRaf=0}
-    window._lyrManual=true;box.classList.add('lyrManual');queueFocus();
+    if(!window._lyrManual){_lines=null;cacheLines()}
+    window._lyrManual=true;window._lyrManualAt=Date.now();box.classList.add('lyrManual');queueFocus();
     if(timer){clearTimeout(timer);timer=null}
   }
   function scheduleOff(){
     if(touching)return;
     if(timer)clearTimeout(timer);
-    timer=setTimeout(()=>{window._lyrManual=false;box.classList.remove('lyrManual');window._lastLrc=-999;
-      if(isDesktopLyrics()&&document.body.classList.contains('fullOpen')){scrollLyricsToCurrent('smooth');updateProgress()}},3500);
+    timer=setTimeout(()=>{window._lyrManual=false;clearStyles();
+      box.classList.remove('lyrManual');window._lastLrc=-999;
+      if(document.body.classList.contains('lyrFocus')||
+         (isDesktopLyrics()&&document.body.classList.contains('fullOpen'))){
+        scrollLyricsToCurrent('smooth');updateProgress()}},3500);
   }
-  box.addEventListener('touchstart',()=>{touching=true;manualOn()},{passive:true});
+  window._lyrManualForceOff=()=>{if(timer){clearTimeout(timer);timer=null}touching=false;window._lyrTouching=false;window._lyrManual=false;clearStyles();box.classList.remove('lyrManual');window._lastLrc=-999;scrollLyricsToCurrent('smooth')};
+  box.addEventListener('touchstart',()=>{touching=true;window._lyrTouching=true;manualOn()},{passive:true});
   box.addEventListener('touchmove',manualOn,{passive:true});
   ['touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,()=>{
-    touching=false;scheduleOff()},{passive:true}));
+    touching=false;window._lyrTouching=false;scheduleOff()},{passive:true}));
+  ['touchend','touchcancel','pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>{if(touching){touching=false;window._lyrTouching=false;scheduleOff()}else if(window._lyrManual)scheduleOff()},{passive:true}));
   box.addEventListener('wheel',()=>{manualOn();scheduleOff()},{passive:true});
   box.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'){manualOn()}});
   box.addEventListener('pointerup',e=>{
     if(e.pointerType==='mouse')scheduleOff()});
-  box.addEventListener('scroll',()=>{if(window._lyrManual){queueFocus();scheduleOff()}},{passive:true});
+  box.addEventListener('scroll',()=>{if(window._lyrManual){window._lyrManualAt=Date.now();queueFocus();scheduleOff()}},{passive:true});
 })();
-/* Tap lyrics <-> cover v20261230-0115 : a light tap on the
+/* Tap lyrics <-> cover v20261230-0115 (koh): a light tap on the
    lyrics shows the cover, a light tap on the cover shows lyrics.
    Swipe-safe: pointer must stay within 12px, finish within 500ms,
    and the lyrics must not have scrolled (>4px) — scrolling through
@@ -4968,14 +5444,14 @@ function toggleLyrics(){if(isDesktopLyrics()){document.body.classList.remove('ly
   }
   tapOnly(lyr,()=>{
     if(innerWidth>=1024||!document.body.classList.contains('lyrFocus'))return;
-    window._lyrManual=false;lyr.classList.remove('lyrManual');window._lastLrc=-999;
+    window._lyrManual=false;if(window._clearLyrManualStyles)window._clearLyrManualStyles();window._lastLrc=-999;
     document.body.classList.remove('lyrFocus');
   });
   tapOnly($('fCover'),toggleLyrics);
 })();
 $('fMiniCover').onclick=e=>{e.stopPropagation();document.body.classList.remove('lyrFocus')};
 
-/* lyric calibration v20261230-1430 : per-song offset seconds,
+/* lyric calibration v20261230-1430 (koh): per-song offset seconds,
    saved per account on server (+localStorage cache). Positive =
    lyrics shown earlier (for lyrics that lag). Applied as pos+offset
    everywhere the current line is computed. */
@@ -4983,7 +5459,7 @@ let lyrOffset=0;const _offCache={};
 function fmtOff(v){return (v>0?'+':'')+v.toFixed(1)+'s'}
 function setLyrOffset(v,save){
   lyrOffset=Math.max(-10,Math.min(10,Math.round(v*10)/10));
-  const el=$('eCalVal');if(el)el.textContent=fmtOff(lyrOffset);
+  const el=$('eCalVal');if(el)el.textContent=fmtOff(lyrOffset);const _cv2=$('calVal');if(_cv2)_cv2.textContent=fmtOff(lyrOffset);
   window._lastLrc=-999;updateProgress();
   const t=queue[qi];if(!t)return;
   _offCache[t.id]=lyrOffset;
@@ -5002,6 +5478,12 @@ document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{
       body:JSON.stringify({id:editTrack.id,offset:_offCache[editTrack.id]})}).catch(()=>{})}
 });
 $('eCalReset').onclick=()=>{if(editTrack&&queue[qi]&&editTrack.id===queue[qi].id)setLyrOffset(0,true)};
+$('fCalBtn').onclick=e=>{e.stopPropagation();$('calVal').textContent=fmtOff(lyrOffset);$('calSheet').classList.add('open')};
+$('calClose').onclick=()=>$('calSheet').classList.remove('open');
+$('calSheet').onclick=e=>{if(e.target.id==='calSheet')$('calSheet').classList.remove('open')};
+document.querySelectorAll('[data-cal2]').forEach(b=>b.onclick=()=>{setLyrOffset(lyrOffset+ +b.dataset.cal2,true);$('calVal').textContent=fmtOff(lyrOffset)});
+$('calReset').onclick=()=>{setLyrOffset(0,true);$('calVal').textContent=fmtOff(0)};
+
 function parseLrc(text){
   const out=[];let offset=0;
   (text||'').split('\n').forEach(raw=>{
@@ -5052,7 +5534,7 @@ $('eSaveTags').onclick=async()=>{
   render();
 };
 $('eSearch').onclick=async()=>{
-  $('editMsg').textContent='lyricsd 搜索中…';$('eCands').innerHTML='';
+  $('editMsg').textContent='内置歌词搜索中（网易云/酷狗/QQ/LRCLIB）…';$('eCands').innerHTML='';
   const q=new URLSearchParams({title:$('eSearchTitle').value.trim(),
     artist:$('eSearchArtist').value.trim(),album:$('eAlbum').value.trim()});
   const r=await api('/api/lyrics/search?'+q);
@@ -5064,7 +5546,7 @@ $('eSearch').onclick=async()=>{
     const first=(c.lyrics.split('\n').find(l=>l.replace(/\[[^\]]*\]/g,'').trim())||'')
       .replace(/\[[^\]]*\]/g,'').trim();
     return `<div class="cand" data-i="${i}"><div class="t">${esc(c.title)} · ${esc(c.artist)}</div>
-    <div class="s">${esc(c.album)} · ${esc(first)}</div></div>`}).join('');
+    <div class="s">${esc(c.source||'')} · ${esc(c.album)} · ${esc(first)}</div></div>`}).join('');
   document.querySelectorAll('.cand').forEach(el=>el.onclick=()=>{
     document.querySelectorAll('.cand').forEach(x=>x.classList.remove('sel'));
     el.classList.add('sel');
@@ -5080,7 +5562,8 @@ $('eSaveLrc').onclick=async()=>{
   currentLrc=$('eLrc').value;currentLrcSource='文件 .lrc';
   $('lyricSrc').textContent='';
   lrcLines=parseLrc(currentLrc);
-  $('lyrics').innerHTML=lrcLines.map((l,i)=>`<div data-i="${i}">${esc(l.text)}</div>`).join('');
+  $('lyrics').innerHTML=lyrIntroHTML()+lrcLines.map((l,i)=>`<div data-i="${i}">${esc(l.text)}</div>`).join('');
+  window._lastLrc=-999;requestAnimationFrame(()=>{applyIntro();introLoop();updateProgress()});
   editTrack.hasLrc=true;
   $('editMsg').textContent='歌词已写入 .lrc'+(j.backup?'（原歌词已备份）':'');
 };
@@ -5090,10 +5573,10 @@ document.addEventListener('click',e=>{
     if(playlistSel){playlistSel=null;view='home'}
     else if(albumSel)albumSel=null;
     else if(artistSel)artistSel=null;
-    render();window.scrollTo(0,0);return}
+    render();restoreNavScroll();return}
 });
 $('qClose').onclick=()=>$('queue').classList.remove('show');
-/* tap-outside-to-dismiss v20261230-0142 : queue + edit sheets.
+/* tap-outside-to-dismiss v20261230-0142 (koh): queue + edit sheets.
    Capture-phase pointerdown so taps on cover/lyrics/buttons (which
    stopPropagation or toggle lyrics) still dismiss; the following click
    is swallowed so that same tap does nothing else. Taps inside the
@@ -5106,7 +5589,7 @@ $('qClose').onclick=()=>$('queue').classList.remove('show');
       q.classList.remove('show');hit=true}
     if(ed.classList.contains('show')&&!$('editCard').contains(e.target)){
       ed.classList.remove('show');hit=true}
-    /* account menu v20261230-1015 : tap anywhere outside closes it;
+    /* account menu v20261230-1015 (koh): tap anywhere outside closes it;
        capture pointerdown so stopPropagation handlers can't keep it open.
        Not swallowed: the outside tap still does its own thing. */
     const mn=$('menu');
@@ -5115,13 +5598,13 @@ $('qClose').onclick=()=>$('queue').classList.remove('show');
     if(hit){swallowUntil=Date.now()+600;e.preventDefault();e.stopPropagation()}
   },true);
   document.addEventListener('click',e=>{
-    if(Date.now()<swallowUntil){e.preventDefault();e.stopPropagation()}
+    if(Date.now()<swallowUntil&&!e.target.closest('#player')){e.preventDefault();e.stopPropagation()}
   },true);
 })();
 $('player').addEventListener('click',e=>{
   if(!e.target.closest('button,input'))openFull()});
 document.addEventListener('keydown',e=>{
-  /* keyboard transport v20261230-1110 : space = play/pause
+  /* keyboard transport v20261230-1110 (koh): space = play/pause
      anywhere (home or now-playing; old rule required fullOpen and
      excluded focused buttons, so after any click space did nothing),
      Left/Right = -/+10s. Editable fields keep their keys (search,
@@ -5146,7 +5629,7 @@ document.addEventListener('keydown',e=>{
       window._lastLrc=-999;updateProgress();saveState(true);
       syncSeekPush(t);return}
   }
-  /* full desktop shortcuts v20261230-1110 : Up/Down volume
+  /* full desktop shortcuts v20261230-1110 (koh): Up/Down volume
      (plain audio.volume only, never GainNode -- that broke iOS
      background play), N/P next/prev, L lyrics (open now-playing /
      jump to current line; desktop lyrics are always split), Q
@@ -5218,7 +5701,7 @@ $('fLyrBtn').onclick=toggleLyrics;
 $('fHomeBtn').onclick=e=>{e.stopPropagation();closeFull()};
 /* Volume v20261229-2358: WebAudio GainNode removed. Routing the
    element through an AudioContext broke iOS lock-screen/background
-   playback (confirmed), and background play wins. Plain audio
+   playback (koh confirmed), and background play wins. Plain audio
    element only, never an audio graph. Desktop: audio.volume works,
    slider stays. Touch/iOS: audio.volume is read-only, so the row
    shows a system-volume-keys hint instead of a dummy slider. */
@@ -5239,8 +5722,19 @@ $('vol').oninput=e=>applyVol(+e.target.value);
     $('vol').value=90;applyVol(90);
   }
 })();
-if(!(audio.webkitShowPlaybackTargetPicker))$('fAir').style.display='none';
-$('fAir').onclick=()=>{try{audio.webkitShowPlaybackTargetPicker()}catch(e){}};
+/* AirPlay/Cast v20270101-1000:iOS/Safari 用 AirPlay 选择器;Chrome/安卓无
+   AirPlay 时改 Remote Playback 投放(有可用设备才显示),都没有则隐藏,
+   不留点了没反应的图标。隐藏时 grid 中列空置,左右图标仍贴边对称。 */
+(function(){const b=$('fAir');
+ if(audio.webkitShowPlaybackTargetPicker){b.onclick=()=>{try{audio.webkitShowPlaybackTargetPicker()}catch(e){}};return}
+ b.classList.add('airOff');
+ if(audio.remote&&audio.remote.watchAvailability&&audio.remote.prompt){
+  b.title='投放';b.setAttribute('aria-label','投放');
+  b.innerHTML='<svg class="lineIco" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h9v-2H3V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c5.18 0 9.41 4.22 9.41 9.41H12C12 15.2 6.8 10 1 10z"/></svg>';
+  b.onclick=()=>{try{audio.remote.prompt().catch(()=>{})}catch(e){}};
+  try{audio.remote.watchAvailability(av=>{b.classList.toggle('airOff',!av)}).catch(()=>{b.classList.add('airOff')})}catch(e){}
+ }
+})();
 document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.toggle('on',x===b));
   if(b.dataset.bn==='search'){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('q').focus(),350)}
@@ -5321,11 +5815,11 @@ function syncMode(){
  $('fModeIco').innerHTML=playMode===1?ICO_SHUF:ICO_LOOP;
  $('fModeLab').textContent=playMode===2?'1':'';
  $('fMode').title=['列表循环','随机播放','单曲循环'][playMode];
- $('fMode').style.color=matchMedia('(prefers-color-scheme: light)').matches?(playMode?'#17171c':'rgba(23,23,28,.66)'):(playMode?'#fff':'rgba(255,255,255,.72)');
+ $('fMode').style.color=isLightMode()?(playMode?'#17171c':'rgba(23,23,28,.66)'):(playMode?'#fff':'rgba(255,255,255,.72)');
  const _pm=$('pMode');if(_pm){$('pModeIco').innerHTML=playMode===1?ICO_SHUF:ICO_LOOP;
   $('pModeLab').textContent=playMode===2?'1':'';
   _pm.title=['列表循环','随机播放','单曲循环'][playMode];
-  _pm.style.color=matchMedia('(prefers-color-scheme: light)').matches?(playMode?'#17171c':'rgba(23,23,28,.66)'):(playMode?'#fff':'rgba(255,255,255,.72)')}
+  _pm.style.color=isLightMode()?(playMode?'#17171c':'rgba(23,23,28,.66)'):(playMode?'#fff':'rgba(255,255,255,.72)')}
  document.querySelectorAll('.cShuffle').forEach(x=>x.classList.toggle('on',shuffle));
  document.querySelectorAll('.cRepeat').forEach(x=>x.classList.toggle('on',repeat));
 }
@@ -5345,7 +5839,7 @@ function cycleSleep(e){e.stopPropagation();
 $('fSleep').onclick=cycleSleep;
 if($('pSleep'))$('pSleep').onclick=cycleSleep;
 
-/* desktop fullscreen v20261230-1325 : requestFullscreen on the
+/* desktop fullscreen v20261230-1325 (koh): requestFullscreen on the
    document element = true fullscreen, browser chrome hidden; Esc is
    the browser's native exit. Safari webkit prefix fallback. */
 const ICO_FULL='<svg class="lineIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
@@ -5454,4 +5948,4 @@ document.addEventListener('webkitfullscreenchange',syncFullBtn);
    v1110 handler above, so Space toggled play twice = did nothing
    and Left/Right seeked 20s instead of 10s on desktop.) */
 </script>
-<script src="/alt.js?v=0.2.0"></script></body></html>
+<script src="/alt.js?v=3900"></script></body></html>

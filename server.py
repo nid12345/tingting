@@ -2,6 +2,10 @@
 # 听听 TingTing：自托管音乐 / 播客 / 有声书播放器。纯 Python 标准库，零第三方依赖。
 import os, sys, json, time, hashlib, secrets, threading, re, mimetypes, struct, urllib.request, urllib.parse, queue as queue_mod
 import socket, ipaddress, base64, html as html_mod, gzip
+try:
+    import lyrics_online
+except Exception:
+    lyrics_online = None
 import xml.etree.ElementTree as ET
 try:
     import smb2 as smb2_mod
@@ -38,6 +42,7 @@ data.setdefault("overrides", {})
 data.setdefault("favorites", {})
 data.setdefault("lyricOffsets", {})
 data.setdefault("homeLayout", {})
+data.setdefault("appearance", {})
 data.setdefault("sources", [])
 data.setdefault("podcasts", {})
 data.setdefault("books", {})
@@ -48,15 +53,139 @@ by_id = {}
 # 状态只存内存（不落盘，避免路由器频繁写盘）；服务重启后由正在播放的
 # 设备下一次心跳/操作重新上报。SSE 订阅者按账号分组。
 sync_states = {}   # user -> state dict (含 rev/updatedAt/origin)
+alt_sync_states = {}  # 播客/有声书跨设备同步 v0400
+alt_sync_subs = {}
 sync_subs = {}     # user -> set of queue.Queue
-sync_lock = threading.Lock()
-
-def sync_broadcast(user, state):
+sync_lock = threading.RLock()  # v2700 session_update 可在持锁分支内调用
+# 统一播放会话仲裁 v2700(koh):音乐/播客/有声书全账号同一时刻只有一个
+# 正在播放。新播放(claim)抢占,旧端收到会话事件自动暂停;状态带单调
+# seq 防旧覆盖新,心跳只校准位置不能抢占,被抢占端的迟到暂停/心跳
+# 不得杀掉新会话。镜像端据此显示哪端在播什么、点按接管。
+play_sessions = {}  # user -> session dict(seq/sid/kind/activeDevice/...)
+session_subs = {}
+def session_update(name, kind, dev, active, device_name, playing,
+                   position, duration, title, subtitle, item_id, heartbeat):
     with sync_lock:
-        subs = list(sync_subs.get(user, ()))
+        prev = play_sessions.get(name)
+        claim = bool(playing) and active == dev and not (
+            heartbeat and prev and prev.get("activeDevice") != dev)
+        if claim:
+            same = bool(prev and prev.get("kind") == kind
+                        and prev.get("activeDevice") == dev
+                        and prev.get("itemId") == item_id and prev.get("playing"))
+            st = {"seq": (prev["seq"] + 1) if prev else 1,
+                  "sid": prev["sid"] if same else
+                         "%x-%x" % (int(time.time() * 1000), (prev["seq"] + 1) if prev else 1),
+                  "kind": kind, "activeDevice": dev, "origin": dev,
+                  "deviceName": device_name, "playing": True,
+                  "position": round(position, 2), "duration": round(duration, 2),
+                  "title": title, "subtitle": subtitle, "itemId": item_id,
+                  "updatedAt": int(time.time() * 1000)}
+        elif prev and prev.get("kind") == kind and prev.get("activeDevice") == active:
+            # 暂停/拖进度/遥控命令/心跳校准:只认当前会话的库与播放端
+            if heartbeat and prev.get("activeDevice") != dev:
+                return prev
+            st = dict(prev)
+            st.update({"seq": prev["seq"] + 1, "origin": dev,
+                       "playing": bool(playing),
+                       "position": round(position, 2),
+                       "duration": round(duration, 2) or prev.get("duration", 0),
+                       "title": title or prev.get("title", ""),
+                       "subtitle": subtitle or prev.get("subtitle", ""),
+                       "updatedAt": int(time.time() * 1000)})
+        else:
+            return prev  # 被抢占端的迟到状态,忽略
+        play_sessions[name] = st
+    sync_broadcast(name, st, session_subs)
+    return st
+
+def sync_broadcast(user, state, subs_map=None):
+    with sync_lock:
+        subs = list((subs_map or sync_subs).get(user, ()))
     for q in subs:
+        # v2600 只跟最新:慢客户端队列里旧状态直接丢弃,不逐首补播
+        try:
+            while True: q.get_nowait()
+        except Exception: pass
         try: q.put_nowait(state)
         except Exception: pass
+
+# ---------- ALAC 转码缓存 v20270101-0400 ----------
+# Chrome 等浏览器无 ALAC 解码器:不支持时走 FLAC 无损转码缓存,Safari 直出原文件。
+# 转码器可选:有 ffmpeg(env FFMPEG 或 PATH)才服务端转;没有就只用已有缓存
+# (如 Mac 批量预转到缓存目录),优雅降级不报错。低优先级 nice+单并发+负载门。
+import subprocess, shutil
+TRANSCODE_DIR = os.environ.get("TRANSCODE_DIR", os.path.join(BASE, "transcode-cache"))
+TRANSCODE_MAX = int(os.environ.get("TRANSCODE_MAX_MB", "20480")) * 1024 * 1024
+FFMPEG = os.environ.get("FFMPEG") or shutil.which("ffmpeg") or ""
+_tc_lock = threading.Lock(); _tc_busy = set(); _tc_sem = threading.Semaphore(1)
+def mp4_codec(path):
+    """读 mp4 stsd 第一个条目类型:alac/mp4a/ec-3...失败返回 ''。只读头 1MB。"""
+    try:
+        with open(path, "rb") as f: data = f.read(1 << 20)
+    except Exception: return ""
+    i = data.find(b"stsd")
+    if i < 0 or i + 20 > len(data): return ""
+    return data[i+16:i+20].decode("latin1", "ignore").strip("\x00 ")
+def track_codec(t):
+    if t.get("codec"): return t["codec"]
+    c = ""
+    f = t.get("file") or (os.path.join(MUSIC, t["rel"]) if t.get("src","local")=="local" else None)
+    if f and os.path.isfile(f): c = mp4_codec(f)
+    if c: t["codec"] = c
+    return c
+def tc_path(t): return os.path.join(TRANSCODE_DIR, t["id"] + ".flac")
+def tc_ready(t):
+    p = tc_path(t)
+    return os.path.isfile(p) and os.path.getsize(p) > 0
+def tc_cleanup():
+    try:
+        files = [(os.path.getmtime(os.path.join(TRANSCODE_DIR,f)), os.path.join(TRANSCODE_DIR,f))
+                 for f in os.listdir(TRANSCODE_DIR) if f.endswith(".flac")]
+    except Exception: return
+    total = sum(os.path.getsize(p) for _,p in files)
+    for _,p in sorted(files):
+        if total <= TRANSCODE_MAX: break
+        try: total -= os.path.getsize(p); os.remove(p)
+        except Exception: pass
+def _tc_run(t, src):
+    with _tc_sem:
+        try:
+            while os.getloadavg()[0] > 2.5: time.sleep(5)   # 负载高暂停,不抢上网/下载
+        except Exception: pass
+        os.makedirs(TRANSCODE_DIR, exist_ok=True)
+        out, part = tc_path(t), tc_path(t) + ".part.flac"
+        try:
+            r = subprocess.run([FFMPEG,"-v","error","-threads","1","-i",src,
+                                "-map","0:a","-c:a","flac","-compression_level","5","-y",part],
+                               timeout=900, preexec_fn=lambda: os.nice(10))
+            if r.returncode == 0 and os.path.getsize(part) > 0:
+                os.replace(part, out); tc_cleanup()
+            elif os.path.exists(part): os.remove(part)
+        except Exception:
+            try: os.remove(part)
+            except Exception: pass
+        finally:
+            with _tc_lock: _tc_busy.discard(t["id"])
+def tc_ensure(t):
+    """返回 ready/pending/unavailable。无转码器且无缓存=unavailable(降级)。"""
+    if tc_ready(t): return "ready"
+    src = t.get("file") or (os.path.join(MUSIC, t["rel"]) if t.get("src","local")=="local" else None)
+    if not FFMPEG or not src or not os.path.isfile(src): return "unavailable"
+    with _tc_lock:
+        if t["id"] not in _tc_busy:
+            _tc_busy.add(t["id"])
+            threading.Thread(target=_tc_run, args=(t, src), daemon=True).start()
+    return "pending"
+def tc_prewarm():
+    """后台低速预转全部 ALAC(仅有 ffmpeg 时);每首间隔,不影响上网下载。"""
+    if not FFMPEG: return
+    time.sleep(60)
+    for t in list(index.get("tracks", [])):
+        if t.get("ext") == "M4A" and not tc_ready(t) and track_codec(t) not in ("", "mp4a"):
+            while tc_ensure(t) == "pending": time.sleep(10)
+            time.sleep(10)
+threading.Thread(target=tc_prewarm, daemon=True).start()
 
 def rebuild_by_id():
     global by_id
@@ -430,7 +559,7 @@ def hash_pw(pw, salt):
     return hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salt), 120000).hex()
 
 def public_track(t):
-    out = {k: t.get(k) for k in ("id","title","artist","album","ext","playable","size","mtime")}
+    out = {k: t.get(k) for k in ("id","title","artist","album","ext","playable","size","mtime","codec")}
     out["source"] = t.get("srcName") or "本地音乐"
     ov = data.get("overrides", {}).get(t["id"])
     if ov:
@@ -616,8 +745,26 @@ def lyricsd_candidates(title, artist, album=""):
         if isinstance(c, dict) and (c.get("lyrics") or c.get("lrc")):
             out.append({"title": c.get("title",""), "artist": c.get("artist",""),
                         "album": c.get("album",""), "cover": c.get("cover",""),
-                        "lyrics": c.get("lyrics") or c.get("lrc")})
+                        "lyrics": c.get("lyrics") or c.get("lrc"), "source": "lyricsd"})
     return out[:8]
+
+def all_lyrics_candidates(title, artist, album=""):
+    """内置四源(网易云/酷狗/QQ/LRCLIB)+可选 lyricsd 合并去重,按匹配度排序。"""
+    out, seen = [], set()
+    groups = []
+    if lyrics_online:
+        try: groups.append(lyrics_online.candidates(title, artist, album))
+        except Exception: pass
+    try: groups.append(lyricsd_candidates(title, artist, album))
+    except Exception: pass
+    for lst in groups:
+        for c in lst:
+            sig = hashlib.sha1((c.get("lyrics") or "").encode()).hexdigest()
+            if sig in seen: continue
+            seen.add(sig); out.append(c)
+    if lyrics_online:
+        out.sort(key=lambda c: -lyrics_online.score(c, title, artist, album))
+    return out[:10]
 
 def backup_file(src, kind, tid):
     os.makedirs(os.path.join(BACKUP_DIR, kind), exist_ok=True)
@@ -872,10 +1019,10 @@ def public_url_ok(url):
         if any(ip in net for net in blocked):
             raise ValueError("RSS 地址不允许指向局域网")
     return u
-def fetch_public(url, timeout=25, max_bytes=8*1024*1024):
+def fetch_public(url, timeout=12, max_bytes=8*1024*1024):
     for _ in range(4):
         public_url_ok(url)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 music-player podcast"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 music-player podcast", "Accept-Encoding": "gzip"})
         try:
             r = _opener.open(req, timeout=timeout)
         except urllib.error.HTTPError as e:
@@ -883,7 +1030,12 @@ def fetch_public(url, timeout=25, max_bytes=8*1024*1024):
                 url = urllib.parse.urljoin(url, e.headers["Location"]); continue
             raise ValueError(f"RSS 返回 {e.code}")
         with r:
-            return r.read(max_bytes)
+            raw = r.read(max_bytes)
+            if (r.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+                try: raw = gzip.decompress(raw)
+                except Exception: raise ValueError("RSS gzip 解压失败")
+                if len(raw) > 16*1024*1024: raise ValueError("RSS 太大")
+            return raw
     raise ValueError("重定向太多")
 def _txt(el, names):
     for name in names:
@@ -916,10 +1068,31 @@ def strip_html(v):
     v = html_mod.unescape(re.sub(r"<[^>]+>", " ", v))
     lines = [re.sub(r"[ \t\u3000]+", " ", x).strip() for x in v.splitlines()]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()[:6000]
-def fetch_podcast(url, force=False):
+# 播客单集落盘缓存 SWR:有缓存秒回、过期后台低速刷新,重启不冷;失败保留旧缓存。
+POD_CACHE_DIR = os.path.join(DATA_DIR if "DATA_DIR" in globals() else BASE, "podcast-cache")
+POD_TTL = 6*3600
+pod_refreshing = set(); pod_refresh_lock = threading.Lock()
+def _pod_cache_file(url):
+    return os.path.join(POD_CACHE_DIR, hashlib.sha1(url.encode()).hexdigest() + ".json")
+def _pod_disk_load(url):
+    d = load_json(_pod_cache_file(url), None)
+    if isinstance(d, dict) and d.get("url") == url and isinstance(d.get("show"), dict) and d.get("episodes"):
+        return (d.get("ts") or 0, d["show"], d["episodes"])
+    return None
+def _pod_store(url, show, eps):
+    ts = time.time(); pod_cache[url] = (ts, show, eps)
+    try:
+        os.makedirs(POD_CACHE_DIR, exist_ok=True)
+        save_json(_pod_cache_file(url), {"ts": ts, "url": url, "show": show, "episodes": eps})
+    except Exception: pass
+    return ts
+def _pod_cached(url):
     hit = pod_cache.get(url)
-    if hit and not force and time.time() - hit[0] < 1800:
-        return hit[1], hit[2]
+    if hit: return hit
+    hit = _pod_disk_load(url)
+    if hit: pod_cache[url] = hit
+    return hit
+def _fetch_podcast_remote(url):
     raw = fetch_public(url)
     try: root = ET.fromstring(raw)
     except Exception: raise ValueError("RSS 解析失败，不是有效的播客订阅源")
@@ -928,7 +1101,7 @@ def fetch_podcast(url, force=False):
     show = {"id": "p" + hashlib.sha1(url.encode()).hexdigest()[:12], "url": url,
             "title": _txt(ch, ("title",)) or "未命名节目",
             "author": _txt(ch, ("author","managingEditor")),
-            "desc": _desc(ch, ("description","summary","subtitle")),
+            "desc": _desc(ch, ("description","summary","subtitle"))[:2000],
             "image": _attr(ch, "image", "href")}
     if not show["image"]:
         img = ch.find("image")
@@ -941,17 +1114,59 @@ def fetch_podcast(url, force=False):
                 enc = ch2; break
         if enc is None: continue
         guid = _txt(it, ("guid",)) or enc.get("url")
+        date = _txt(it, ("pubDate",))
+        try:
+            import email.utils as _eu
+            ts = int(_eu.parsedate_to_datetime(date).timestamp())
+        except Exception: ts = 0
         eps.append({"id": "e" + hashlib.sha1((url+"|"+guid).encode()).hexdigest()[:16],
             "title": _txt(it, ("title",)) or "未命名单集",
-            "desc": _desc(it, ("encoded","description","summary","subtitle")),
-            "date": _txt(it, ("pubDate",)),
+            "desc": _desc(it, ("encoded","description","summary","subtitle"))[:1000],
+            "date": date, "ts": ts,
             "dur": parse_duration(_txt(it, ("duration",))),
             "audio": enc.get("url"),
             "image": _attr(it, "image", "href") or show["image"]})
         if len(eps) >= 500: break
     if not eps: raise ValueError("RSS 里没有可播的单集")
-    pod_cache[url] = (time.time(), show, eps)
+    _pod_store(url, show, eps)
+    if any(c["url"] == url for c in CURATED_PODCASTS):
+        try:
+            _curated_store(url, show, eps); save_json(CURATED_CACHE_F, curated_cache)
+        except Exception: pass
     return show, eps
+def _pod_refresh_bg(url):
+    with pod_refresh_lock:
+        if url in pod_refreshing: return
+        pod_refreshing.add(url)
+    def run():
+        try: _fetch_podcast_remote(url)
+        except Exception: pass
+        finally:
+            with pod_refresh_lock: pod_refreshing.discard(url)
+    threading.Thread(target=run, daemon=True).start()
+def fetch_podcast(url, force=False):
+    hit = _pod_cached(url)
+    if hit and not force:
+        if time.time() - hit[0] >= POD_TTL: _pod_refresh_bg(url)
+        return hit[1], hit[2]
+    try:
+        return _fetch_podcast_remote(url)
+    except Exception:
+        if hit: return hit[1], hit[2]
+        raise
+def pod_page(show, eps, q):
+    # 默认最近100集,简介已截1000字;offset/limit/order/q 分页按需。
+    try: offset = max(0, int((q.get("offset") or [0])[0]))
+    except Exception: offset = 0
+    try: limit = min(500, max(1, int((q.get("limit") or [100])[0])))
+    except Exception: limit = 100
+    items = list(eps)
+    kw = ((q.get("q") or [""])[0] or "").strip().lower()
+    if kw: items = [e for e in items if kw in (e.get("title") or "").lower()]
+    if (q.get("order") or [""])[0] == "asc": items = items[::-1]
+    return {"show": show, "episodes": items[offset:offset+limit],
+            "total": len(items), "offset": offset, "limit": limit,
+            "hasMore": offset + limit < len(items)}
 
 # v20261230-1950 热门封面/介绍 : 内置热门此前只有名字,封面是渐变字块。
 # 服务端后台逐个拉 RSS 取封面/介绍落盘缓存,接口只读缓存不阻塞;
@@ -975,27 +1190,33 @@ def _curated_store(url, show, eps):
         "author": show.get("author") or "",
         "latest": eps[0]["title"] if eps else ""}
 def _curated_warm_bg():
+    # 后台低速预取热门34档+全部已订阅:串行+间隔,不抢上网/下载。
     global curated_warming
     try:
-        from concurrent.futures import ThreadPoolExecutor
-        def one(c):
-            try:
-                show, eps = fetch_podcast(c["url"])
-                _curated_store(c["url"], show, eps)
-                save_json(CURATED_CACHE_F, curated_cache)
-            except Exception:
-                pass
-        with ThreadPoolExecutor(max_workers=4) as ex:
-            list(ex.map(one, CURATED_PODCASTS))
+        urls = [c["url"] for c in CURATED_PODCASTS]
+        try:
+            for pu in (data.get("podcasts") or {}).values():
+                for sub in (pu.get("subs") or []):
+                    if sub.get("url") and sub["url"] not in urls: urls.append(sub["url"])
+        except Exception: pass
+        for url in urls:
+            hit = _pod_cached(url)
+            if hit and time.time() - hit[0] < POD_TTL: continue
+            try: _fetch_podcast_remote(url)
+            except Exception: pass
+            time.sleep(2)
         curated_cache["ts"] = int(time.time())
         save_json(CURATED_CACHE_F, curated_cache)
     finally:
         curated_warming = False
-def curated_maybe_warm():
+def pod_prefetch_loop():
+    time.sleep(15)
+    while True:
+        curated_maybe_warm(force=True)
+        time.sleep(POD_TTL)
+def curated_maybe_warm(force=False):
     global curated_warming
-    items = curated_cache.get("items") or {}
-    fresh = time.time() - (curated_cache.get("ts") or 0) < 86400
-    if curated_warming or (fresh and len(items) >= len(CURATED_PODCASTS)):
+    if curated_warming:
         return
     curated_warming = True
     threading.Thread(target=_curated_warm_bg, daemon=True).start()
@@ -1253,6 +1474,7 @@ class H(BaseHTTPRequestHandler):
             self.send_json({"user": name, "admin": bool(name and data["users"].get(name, {}).get("admin")),
                             "needSetup": not data["users"], "tracks": len(index["tracks"]),
                             "onboard": bool(name and data["users"].get(name, {}).get("onboard", True)),
+                            "appearance": data.get("appearance", {}).get(name) if name else None,
                             "indexTs": index["ts"]}); return
         name = self.need_user()
         if not name: return
@@ -1295,6 +1517,80 @@ class H(BaseHTTPRequestHandler):
                         if not s: sync_subs.pop(name, None)
                 self.close_connection = True
             return
+        if path == "/api/session/state":
+            with sync_lock:
+                st = play_sessions.get(name)
+            self.send_json(st or {"seq": 0}); return
+        if path == "/api/session/events":
+            q = queue_mod.Queue(maxsize=64)
+            with sync_lock:
+                session_subs.setdefault(name, set()).add(q)
+                st = play_sessions.get(name)
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Connection", "keep-alive")
+                self.send_header("X-Accel-Buffering", "no")
+                self.end_headers()
+                self.connection.settimeout(90)
+                if st:  # 重连即补最新状态
+                    self.wfile.write(b"data: " + json.dumps(st, ensure_ascii=False).encode() + b"\n\n")
+                    self.wfile.flush()
+                while True:
+                    try:
+                        item = q.get(timeout=15)
+                        self.wfile.write(b"data: " + json.dumps(item, ensure_ascii=False).encode() + b"\n\n")
+                    except queue_mod.Empty:
+                        self.wfile.write(b": ping\n\n")
+                    self.wfile.flush()
+            except Exception:
+                pass
+            finally:
+                with sync_lock:
+                    s3 = session_subs.get(name)
+                    if s3:
+                        s3.discard(q)
+                        if not s3: session_subs.pop(name, None)
+                self.close_connection = True
+            return
+        if path == "/api/alt-sync/state":
+            with sync_lock:
+                st = alt_sync_states.get(name)
+            self.send_json(st or {"rev": 0}); return
+        if path == "/api/alt-sync/events":
+            q = queue_mod.Queue(maxsize=64)
+            with sync_lock:
+                alt_sync_subs.setdefault(name, set()).add(q)
+                st = alt_sync_states.get(name)
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Connection", "keep-alive")
+                self.send_header("X-Accel-Buffering", "no")
+                self.end_headers()
+                self.connection.settimeout(90)
+                if st:
+                    self.wfile.write(b"data: " + json.dumps(st, ensure_ascii=False).encode() + b"\n\n")
+                    self.wfile.flush()
+                while True:
+                    try:
+                        item = q.get(timeout=25)
+                        self.wfile.write(b"data: " + json.dumps(item, ensure_ascii=False).encode() + b"\n\n")
+                    except queue_mod.Empty:
+                        self.wfile.write(b": ping\n\n")
+                    self.wfile.flush()
+            except Exception:
+                pass
+            finally:
+                with sync_lock:
+                    s2 = alt_sync_subs.get(name)
+                    if s2:
+                        s2.discard(q)
+                        if not s2: alt_sync_subs.pop(name, None)
+                self.close_connection = True
+            return
         if path == "/api/library":
             self.send_json({"tracks": [public_track(t) for t in index["tracks"] if t.get("cat","music")=="music"]}); return
         if path == "/api/home":
@@ -1320,9 +1616,19 @@ class H(BaseHTTPRequestHandler):
             favs=[public_track(by_id[i]) for i in reversed(data["favorites"].get(name,[])) if i in by_id]
             self.send_json({"recent": recent, "top": top, "topArtists": top_artists, "recommend": rec, "favorites": favs,
                             "layout": clean_layout(data.get("homeLayout", {}).get(name))}); return
+        if path == "/api/transcode":
+            t = by_id.get((q.get("id") or [""])[0])
+            if not t: self.send_json({"error": "无"}, 404); return
+            self.send_json({"codec": track_codec(t), "status": tc_ensure(t),
+                            "transcoder": bool(FFMPEG)}); return
         if path == "/api/stream":
             t = by_id.get((q.get("id") or [""])[0])
             if not t or not t["playable"]: self.send_json({"error": "不可播"}, 404); return
+            if (q.get("fmt") or [""])[0] == "flac":
+                if tc_ready(t): self.serve_file(tc_path(t)); return
+                st = tc_ensure(t)
+                self.send_json({"error": "转码中" if st=="pending" else "转码缓存未就绪",
+                                "status": st}, 503); return
             f = self.track_file(t)
             if f: self.serve_file(f); return
             src = self.source_of(t)
@@ -1399,7 +1705,7 @@ class H(BaseHTTPRequestHandler):
                     if os.path.exists(cf):
                         self.serve_file(cf); return
                     if not os.path.exists(cf + ".none"):
-                        cands = lyricsd_candidates(pt["title"], pt["artist"], pt["album"])
+                        cands = all_lyrics_candidates(pt["title"], pt["artist"], pt["album"])
                         cands.sort(key=lambda c: 0 if c.get("album") == pt["album"] else 1)
                         for c in cands:
                             url = c.get("cover") or ""
@@ -1462,10 +1768,10 @@ class H(BaseHTTPRequestHandler):
             if os.path.exists(cache_f):
                 with open(cache_f, encoding="utf-8", errors="ignore") as f: text = f.read(262144)
                 if text.strip():
-                    self.send_json({"lrc": text, "source": "lyricsd 缓存", "offset": data["lyricOffsets"].get(name,{}).get(t["id"],0)}); return
+                    self.send_json({"lrc": text, "source": "在线歌词缓存", "offset": data["lyricOffsets"].get(name,{}).get(t["id"],0)}); return
             pt = public_track(t)
             try:
-                cands = lyricsd_candidates(pt["title"], pt["artist"], pt["album"])
+                cands = all_lyrics_candidates(pt["title"], pt["artist"], pt["album"])
             except Exception:
                 cands = []
             if cands:
@@ -1474,16 +1780,16 @@ class H(BaseHTTPRequestHandler):
                     os.makedirs(CACHE_DIR, exist_ok=True)
                     with open(cache_f, "w", encoding="utf-8") as f: f.write(text)
                 except Exception: pass
-                self.send_json({"lrc": text, "source": "lyricsd 刮削", "offset": data["lyricOffsets"].get(name,{}).get(t["id"],0)}); return
+                self.send_json({"lrc": text, "source": "在线歌词 · " + (cands[0].get("source") or "内置"), "offset": data["lyricOffsets"].get(name,{}).get(t["id"],0)}); return
             self.send_json({"lrc": "", "source": ""}); return
         if path == "/api/lyrics/search":
             if not data["users"].get(name, {}).get("admin"):
                 self.send_json({"error": "仅管理员"}, 403); return
             try:
-                cands = lyricsd_candidates((q.get("title") or [""])[0],
+                cands = all_lyrics_candidates((q.get("title") or [""])[0],
                     (q.get("artist") or [""])[0], (q.get("album") or [""])[0])
             except Exception as e:
-                self.send_json({"error": "lyricsd 抓取失败：" + str(e)[:120]}, 502); return
+                self.send_json({"error": "歌词搜索失败：" + str(e)[:120]}, 502); return
             self.send_json({"candidates": cands}); return
         if path == "/api/tags":
             t = by_id.get((q.get("id") or [""])[0])
@@ -1513,10 +1819,10 @@ class H(BaseHTTPRequestHandler):
                 show, eps = fetch_podcast(url, force=(q.get("refresh") or [""])[0] == "1")
             except Exception as e:
                 self.send_json({"error": str(e)[:200]}, 502); return
-            _curated_store(url, show, eps)
-            self.send_json({"show": show, "episodes": eps,
-                            "subscribed": any(x["url"] == url for x in pod_user(name)["subs"]),
-                            "progress": pod_user(name)["progress"]}); return
+            out = pod_page(show, eps, q)
+            out["subscribed"] = any(x["url"] == url for x in pod_user(name)["subs"])
+            out["progress"] = pod_user(name)["progress"]
+            self.send_json(out); return
         if path == "/api/podcasts/episodes":
             sid = (q.get("id") or [""])[0]
             sub = next((x for x in pod_user(name)["subs"] if x["id"] == sid), None)
@@ -1525,7 +1831,20 @@ class H(BaseHTTPRequestHandler):
                 show, eps = fetch_podcast(sub["url"], force=(q.get("refresh") or [""])[0] == "1")
             except Exception as e:
                 self.send_json({"error": str(e)[:200]}, 502); return
-            self.send_json({"show": show, "episodes": eps,
+            out = pod_page(show, eps, q)
+            out["progress"] = pod_user(name)["progress"]
+            self.send_json(out); return
+        if path == "/api/podcasts/latest":
+            # 服务端汇总缓存:只读落盘/内存缓存秒回,缺失/过期后台刷新。
+            items = []
+            for sub in pod_user(name)["subs"][:20]:
+                hit = _pod_cached(sub.get("url") or "")
+                if not hit or time.time() - hit[0] >= POD_TTL:
+                    if sub.get("url"): _pod_refresh_bg(sub["url"])
+                if hit:
+                    for e in hit[2][:3]: items.append({"show": hit[1], "ep": e})
+            items.sort(key=lambda x: x["ep"].get("ts") or 0, reverse=True)
+            self.send_json({"items": items[:40],
                             "progress": pod_user(name)["progress"]}); return
         if path == "/api/books":
             bu = book_user(name)
@@ -1757,6 +2076,12 @@ class H(BaseHTTPRequestHandler):
                 if b.get("heartbeat") and prev and (
                         prev.get("activeDevice") != dev
                         or int(b.get("baseRev") or 0) != prev.get("rev", 0)):
+                    tr0 = by_id.get(tid) or {}
+                    session_update(name, "music", dev, active,
+                                   str(b.get("deviceName") or "")[:32],
+                                   bool(b.get("playing")), pos, dur,
+                                   str(tr0.get("title") or "")[:200],
+                                   str(tr0.get("artist") or "")[:200], tid, True)
                     self.send_json({"ok": False, "rev": prev["rev"], "state": prev})
                     return
                 st = {"rev": (prev["rev"] + 1) if prev else 1,
@@ -1768,6 +2093,76 @@ class H(BaseHTTPRequestHandler):
                       "updatedAt": int(time.time() * 1000)}
                 sync_states[name] = st
             sync_broadcast(name, st)
+            tr = by_id.get(tid) or {}
+            session_update(name, "music", dev, active, st["deviceName"],
+                           st["playing"], pos, dur,
+                           str(tr.get("title") or "")[:200],
+                           str(tr.get("artist") or "")[:200], tid,
+                           bool(b.get("heartbeat")))
+            self.send_json({"ok": True, "rev": st["rev"]}); return
+        if path == "/api/alt-sync/state":
+            dev = str(b.get("deviceId") or "")[:64]
+            if not dev or b.get("kind") not in ("podcast", "book"):
+                self.send_json({"error": "bad state"}, 400); return
+            def _s(v, n=500): return str(v or "")[:n]
+            def _f(v):
+                try: return max(0.0, float(v or 0))
+                except Exception: return 0.0
+            payload = {}
+            if b["kind"] == "podcast":
+                sh, ep = b.get("show") or {}, b.get("ep") or {}
+                if not ep.get("id") or not ep.get("audio"):
+                    self.send_json({"error": "no ep"}, 400); return
+                payload = {"show": {"id": _s(sh.get("id"),128), "title": _s(sh.get("title"),200),
+                                    "image": _s(sh.get("image"),1000), "url": _s(sh.get("url"),1000)},
+                           "ep": {"id": _s(ep.get("id"),128), "title": _s(ep.get("title"),300),
+                                  "audio": _s(ep.get("audio"),1000), "image": _s(ep.get("image"),1000),
+                                  "desc": _s(ep.get("desc"),2000), "date": _s(ep.get("date"),40)}}
+            else:
+                bk = b.get("book") or {}
+                if not bk.get("id"):
+                    self.send_json({"error": "no book"}, 400); return
+                payload = {"book": {"id": _s(bk.get("id"),128), "title": _s(bk.get("title"),200),
+                                    "cover": _s(bk.get("cover"),1000)},
+                           "chIndex": max(0, int(b.get("chIndex") or 0)),
+                           "chId": _s(b.get("chId"),128), "chTitle": _s(b.get("chTitle"),300)}
+            with sync_lock:
+                prev = alt_sync_states.get(name)
+                if b.get("heartbeat") and prev and (
+                        prev.get("activeDevice") != dev
+                        or int(b.get("baseRev") or 0) != prev.get("rev", 0)):
+                    if b["kind"] == "podcast":
+                        _t0 = payload["ep"]["title"]; _s0 = payload["show"]["title"]; _i0 = payload["ep"]["id"]
+                    else:
+                        _t0 = payload["chTitle"]; _s0 = payload["book"]["title"]
+                        _i0 = payload["book"]["id"] + ":" + str(payload["chIndex"])
+                    session_update(name, b["kind"], dev,
+                                   str(b.get("activeDevice") or dev)[:64],
+                                   _s(b.get("deviceName"), 32),
+                                   bool(b.get("playing")),
+                                   _f(b.get("position")), _f(b.get("duration")),
+                                   _t0, _s0, _i0, True)
+                    self.send_json({"ok": False, "rev": prev["rev"], "state": prev})
+                    return
+                st = {"rev": (prev["rev"] + 1) if prev else 1,
+                      "origin": dev,
+                      "activeDevice": str(b.get("activeDevice") or dev)[:64],
+                      "deviceName": _s(b.get("deviceName"), 32),
+                      "kind": b["kind"], "position": round(_f(b.get("position")), 2),
+                      "duration": round(_f(b.get("duration")), 2),
+                      "playing": bool(b.get("playing")),
+                      "speed": min(3.0, max(0.5, _f(b.get("speed")) or 1.25)),
+                      "updatedAt": int(time.time() * 1000), **payload}
+                alt_sync_states[name] = st
+            sync_broadcast(name, st, alt_sync_subs)
+            if b["kind"] == "podcast":
+                _t, _s2, _i = st["ep"]["title"], st["show"]["title"], st["ep"]["id"]
+            else:
+                _t, _s2, _i = st["chTitle"], st["book"]["title"], st["book"]["id"] + ":" + str(st["chIndex"])
+            session_update(name, b["kind"], dev, st["activeDevice"],
+                           st["deviceName"], st["playing"],
+                           st["position"], st["duration"], _t, _s2, _i,
+                           bool(b.get("heartbeat")))
             self.send_json({"ok": True, "rev": st["rev"]}); return
         if path == "/api/played":
             tid = b.get("id")
@@ -1907,6 +2302,7 @@ class H(BaseHTTPRequestHandler):
                         data["history"].pop(u,None); data["favorites"].pop(u,None)
                         data["lyricOffsets"].pop(u,None)
                         data.get("homeLayout",{}).pop(u,None)
+                        data.get("appearance",{}).pop(u,None)
                         data["sessions"]={k:v for k,v in data["sessions"].items() if v.get("user")!=u}
                 save_json(DATA_F,data)
             self.send_json({"ok":True}); return
@@ -1962,6 +2358,14 @@ class H(BaseHTTPRequestHandler):
                     if not b.get("hidden"): bu["hidden"] = [x for x in bu["hidden"] if x != bid]
                 save_json(DATA_F, data)
             self.send_json({"ok": True}); return
+        if path == "/api/appearance":
+            mode = b.get("mode")
+            if mode not in ("auto", "light", "dark"):
+                self.send_json({"error": "bad mode"}, 400); return
+            with lock:
+                data.setdefault("appearance", {})[name] = mode
+                save_json(DATA_F, data)
+            self.send_json({"ok": True, "mode": mode}); return
         if path == "/api/home-layout":
             layout = clean_layout(b.get("layout"))
             with lock:
@@ -2022,6 +2426,7 @@ def main():
     if not index["tracks"]:
         threading.Thread(target=scan, daemon=True).start()
     threading.Thread(target=lambda: scan_books(force=not book_cache["books"]), daemon=True).start()
+    threading.Thread(target=pod_prefetch_loop, daemon=True).start()
     servers = []
     for bind in BINDS:
         bind = bind.strip()

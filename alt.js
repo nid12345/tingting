@@ -1,4 +1,4 @@
-/* TingTing podcast / audiobook module. */
+/* 听听 v20261230-2080 全局黑白主色同步:登录/注册/侧栏品牌/横屏左栏/开关/默认占位去钢青红蓝绿,封面与库语义色保留;2060 全站图标换新文件名同步(favicon/后台/登录/manifest/SW,Safari旧缓存)+图标no-cache ETag;2050 音符黑白图标(koh选第1版);2040 改名+耳机脸图标;播客/有声书成品 v20261230-2020 电脑拖拽关闭卡半截约2秒修:拖拽rAF节流+拖/关期间关背景模糊毛玻璃(同音乐fullDragging,koh视频帧);2010 电脑首页->播放页瑕疵修:下滑拖拽 pointer capture+window收尾防卡半截半透明,重开清残留transform/opacity与待关闭定时器,桌面入场不淡入透首页(koh);2000 全页禁缩放;1990 播放发热降模糊:背景blur64->22+常驻毛玻璃降档+进度整秒刷(koh);1980 横屏播放页排版利用空间:标题两行+简介常驻右列中段+控制工具整宽均布沉底+弹层浮层(koh);1970 封面/简介原地切换不重建(修紫闪跳屏)+标题下移贴进度+底栏主色同步封面(koh);1960 播放页同音乐封面效果:竖屏全幅封面58dvh+下缘渐隐+模糊封面背景融底,简介压模糊封面按明暗选字,横屏/桌面整页封面背景(koh);1950 热门真封面+点开独立介绍页可试听(koh);1940 有声书书架三列两行横滑(koh);1930 我的订阅同热门三列两行横滑;1920 热门推荐三列两行横滑;1910 热门推荐三排横滑;1900 最新单集进首页+菜单去最新;1890 我的订阅三排横滑(首页/订阅页);1880 有声书加载:封面占位渐进+书架缓存秒开+骨架屏;1870 (koh): 详情页去多余「‹ 返回」(底栏/左栏就能回);1850: 电脑快捷键按当前库控制;1840: 菜单栏去「设置」 */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -59,6 +59,16 @@ let cur=null; /* {kind,show/book,ep/ch,index,list} */
 let lastActive=null; /* 三库只显一个迷你窗: music|alt,正在播的优先,暂停保留最后播放的 */
 let sleepLeft=0,sleepEnd=false,saveTick=0;
 let prevView=null,epLimit=200,chapStart=0,chapLimit=200,searchQ="",switchSeq=0;
+/* 列表滚动恢复 v20270101-0400:进详情前存原界面+滚动+横滑,返回原样恢复继续挑 */
+let altNavStack=[];
+function altSaveNav(){altNavStack.push({lib,view,detail,searchQ,st:altLib.scrollTop,
+ hs:[...altLib.querySelectorAll(".altSubScroll")].map(el=>el.scrollLeft)})}
+function altRestoreNav(){const s=altNavStack.pop();if(!s)return false;
+ lib=s.lib;view=s.view;detail=s.detail;searchQ=s.searchQ||"";render();
+ requestAnimationFrame(()=>{altLib.scrollTop=s.st;
+  altLib.querySelectorAll(".altSubScroll").forEach((el,i)=>{if(s.hs[i]!=null)el.scrollLeft=s.hs[i]})});
+ return true}
+
 let scrubbing=false,pendingSeek=null,sleepDeadline=0;
 const libView={podcast:"home",book:"shelf"},libDetail={podcast:null,book:null};
 const libLoaded={podcast:false,book:false};
@@ -83,11 +93,11 @@ document.body.appendChild(altLib);
 const mini=document.createElement("div");mini.id="altMini";document.body.appendChild(mini);
 const altBottom=document.createElement("nav");altBottom.id="altBottom";altBottom.setAttribute("aria-label","播客有声书导航");
 document.body.appendChild(altBottom);
-/* 横屏左图标栏 v20261230-1810 : 与音乐横屏 #sidebar 同几何
+/* 横屏左图标栏 v20261230-1810 (koh): 与音乐横屏 #sidebar 同几何
    (76px/岛侧82px+--sal,logo40,navItem52),菜单进左栏,横屏不再用底栏 */
 const altRail=document.createElement("nav");altRail.id="altRail";altRail.setAttribute("aria-label","播客有声书导航");
 document.body.appendChild(altRail);
-/* 桌面侧栏导航 v20261230-1820 : 切换后图标/文字/导航对应播客/有声书,
+/* 桌面侧栏导航 v20261230-1820 (koh): 切换后图标/文字/导航对应播客/有声书,
    不再顶着音乐品牌+音乐导航;桌面隐藏底部胶囊,同音乐桌面逻辑 */
 const altSideNav=document.createElement("div");altSideNav.id="altSideNav";
 const LIBMETA={music:{name:"音乐",search:"搜索歌曲、歌手、专辑",
@@ -115,7 +125,7 @@ function syncBrand(){
     st.dataset.origN=st.textContent;ss.dataset.origS=ss.innerHTML}
    const n=lib==="podcast"?(pod.subs||[]).length:(bk.books||[]).length;
    const t=lib==="podcast"?n+" 个订阅":n+" 本书";
-   const sub=lib==="podcast"?"RSS 订阅 · 进度按账号同步":"本地有声书 · 断点续听按账号同步";
+   const sub=lib==="podcast"?"RSS 订阅 · 进度按账号同步":"家里硬盘 · 断点续听按账号同步";
    if(st.textContent!==t)st.textContent=t;
    if(ss.textContent!==sub)ss.textContent=sub;
   }
@@ -126,9 +136,9 @@ function syncBrand(){
   if(brand)brand.after(altSideNav);else sb.prepend(altSideNav);
  }
 }
-/* 菜单栏不放「设置」v20261230-1840 :用户管理窗口里已有播客订阅管理/有声书设置;
+/* 菜单栏不放「设置」v20261230-1840 (koh):用户管理窗口里已有播客订阅管理/有声书设置;
    设置页(view=settings)本身保留,只从头像菜单进。三端(底栏/横屏左栏/桌面侧栏)共用此表。
-   菜单栏不放「最新」v20261230-1900 :最新单集进播客首页,菜单只剩首页/订阅/发现。 */
+   菜单栏不放「最新」v20261230-1900 (koh):最新单集进播客首页,菜单只剩首页/订阅/发现。 */
 const ALTNAV={podcast:[["home","首页","home"],["subs","订阅","rss"],["discover","发现","compass"]],
  book:[["shelf","书架","shelf"],["chapters","章节","list"],["marks","书签","mark"]]};
 function renderBottom(){
@@ -171,7 +181,7 @@ const player=document.createElement("div");player.id="altPlayer";document.body.a
 
 let libMenuAnchor="";
 function toggleLibMenu(anchor,key){
- /* 同一个按钮点开再点关 v20261230-1830 :此前 openLibMenu 只 add show,
+ /* 同一个按钮点开再点关 v20261230-1830 (koh):此前 openLibMenu 只 add show,
     第二下还是开着;换一个入口点则移到那个入口下,不误关 */
  if(libMenu.classList.contains("show")&&libMenuAnchor===key){
   libMenu.classList.remove("show");libMenuAnchor="";return}
@@ -183,7 +193,7 @@ function toggleLibMenu(anchor,key){
  libMenu.querySelectorAll("[data-ck]").forEach(el=>el.innerHTML=el.dataset.ck===lib?ICO.check:"");
  libMenu.classList.add("show");
 }
-/* 点空白也关 v20261230-1830 :capture pointerdown 先关,
+/* 点空白也关 v20261230-1830 (koh):capture pointerdown 先关,
    不怕空白处元素 stopPropagation 把 click 吞掉;入口本身除外,
    交给 click 的 toggle(同按钮点开再点关),按下不会先关再重开。
    用户管理菜单同理已在 index 的 capture pointerdown 处理。 */
@@ -270,14 +280,14 @@ function podContinue(){
  return Object.entries(pod.progress||{}).filter(([,p])=>p.pos>5&&(!p.dur||p.pos<p.dur-20))
   .sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,6);
 }
-/* 我的订阅同热门三列两行横滑 v20261230-1930 :1890 三排后
-   定版同热门推荐效果,2 行列向填充,首页/订阅页共用。 */
+/* 我的订阅同热门三列两行横滑 v20261230-1930 (koh):1890 三排后
+   koh 定版同热门推荐效果,2 行列向填充,首页/订阅页共用。 */
 function subsGridHtml(){
  return `<div class="altSubScroll">`+pod.subs.map(s=>`<div class="altTile" data-show="${esc(s.id)}">
    ${coverHtml(s.image,s.title)}<div class="t">${esc(s.title)}</div>
    <div class="s">${esc(s.author||"")}</div></div>`).join("")+`</div>`;
 }
-/* 热门推荐三列两行横滑 v20261230-1920 :两行列向填充、竖屏露三列+露头(首页/订阅页共用),
+/* 热门推荐三列两行横滑 v20261230-1920 (koh):两行列向填充、竖屏露三列+露头(首页/订阅页共用),
    未订阅热门全放进横滑(不再只露 8 个竖排),卡片下小订阅钮。 */
 function hotGridHtml(){
  const hot=pod.curated.filter(c=>!pod.subs.some(s=>s.url===c.url));
@@ -297,6 +307,17 @@ function pollHotCovers(){
    pollHotCovers()}catch(e){}
  },7000);
 }
+/* 播客前端缓存:localStorage先显+后台刷新,骨架屏;分页100集按需加载 */
+function podLs(k){try{return JSON.parse(localStorage.getItem("tt-pod-"+k)||"null")}catch(e){return null}}
+function podLsSet(k,v){try{localStorage.setItem("tt-pod-"+k,JSON.stringify(v))}catch(e){}}
+function podOrder(){return (pod.prefs||{}).epOrder==="asc"?"asc":"desc"}
+function podPageUrl(j,offset){
+ const q="limit=100&offset="+(offset||0)+"&order="+podOrder()+(searchQ.trim()?"&q="+encodeURIComponent(searchQ.trim()):"");
+ return pod.subs.some(x=>x.id===j.show.id)
+  ?"/api/podcasts/episodes?id="+encodeURIComponent(j.show.id)+"&"+q
+  :"/api/podcasts/preview?url="+encodeURIComponent(j.show.url)+"&"+q}
+function podSkeleton(){return '<div class="altEmpty" style="margin-top:26px">正在拉取单集…</div>'+
+ Array.from({length:6},()=>'<div class="altRow" style="opacity:.45"><div class="altCover"></div><div class="main"><div class="t">　</div><div class="s">加载中…</div></div></div>').join("")}
 function renderPodHome(){
  pollHotCovers();
  const cont=podContinue();
@@ -321,34 +342,40 @@ function renderPodHome(){
  return h;
 }
 async function openShow(id){
- if(view!=="show")prevView=view;
- view="show";detail=id;epLimit=200;searchQ="";
- $("altBody").innerHTML='<div class="altEmpty" style="margin-top:26px">正在拉取单集…</div>';
+ if(view!=="show"){prevView=view;altSaveNav()}
+ view="show";detail=id;epLimit=100;searchQ="";
+ const cached=podLs(id);
+ if(cached&&cached.show){podEps[id]=cached;render()}else $("altBody").innerHTML=podSkeleton();
  try{
-  const j=await japi("/api/podcasts/episodes?id="+encodeURIComponent(id));
-  podEps[id]=j;pod.progress=j.progress||pod.progress;
- }catch(e){toast(e.message);view=prevView||"home";render();return}
- render();
+  const j=await japi("/api/podcasts/episodes?id="+encodeURIComponent(id)+"&limit=100&order="+podOrder());
+  podEps[id]=j;pod.progress=j.progress||pod.progress;podLsSet(id,{show:j.show,episodes:j.episodes,total:j.total,hasMore:j.hasMore});
+ }catch(e){if(!cached){toast(e.message);view=prevView||"home";render();return}}
+ if(view==="show"&&detail===id)render();
 }
-/* 热门独立介绍页 v20261230-1950 :点热门封面进独立页看完整介绍,
+/* 热门独立介绍页 v20261230-1950 (koh):点热门封面进独立页看完整介绍,
    未订阅也能点单集试听;订阅钮在页内,订完变刷新。 */
 async function openPreview(url){
- if(view!=="show")prevView=view;
- view="show";epLimit=200;searchQ="";
+ if(view!=="show"){prevView=view;altSaveNav()}
+ view="show";epLimit=100;searchQ="";
  const c=pod.curated.find(x=>x.url===url)||{};
- $("altBody").innerHTML=`<div class="altShowHero">${coverHtml(c.image,c.name||"节目","hero",true)}
+ $("altBody").innerHTML=altBackHtml()+`<div class="altShowHero">${coverHtml(c.image,c.name||"节目","hero",true)}
   <div style="flex:1;min-width:0"><div class="ht">${esc(c.name||"节目")}</div>
   <div class="s">${esc(c.author||"")}${c.cat?" · "+esc(c.cat):""}</div>
-  <div class="s">正在拉取节目介绍与单集…</div></div></div>`;
+  <div class="s">正在拉取节目介绍与单集…</div></div></div>`+podSkeleton();
  renderBottom();
+ const cachedP=podLs("u"+url.length+url.slice(-24));
+ if(cachedP&&cachedP.show){podEps[cachedP.show.id]=cachedP;detail=cachedP.show.id;render()}
  try{
-  const j=await japi("/api/podcasts/preview?url="+encodeURIComponent(url));
+  const j=await japi("/api/podcasts/preview?url="+encodeURIComponent(url)+"&limit=100&order="+podOrder());
   podEps[j.show.id]=j;pod.progress=j.progress||pod.progress;detail=j.show.id;
+  podLsSet(j.show.id,{show:j.show,episodes:j.episodes,total:j.total,hasMore:j.hasMore});
+  podLsSet("u"+url.length+url.slice(-24),{show:j.show,episodes:j.episodes,total:j.total,hasMore:j.hasMore});
   const cc=pod.curated.find(x=>x.url===url);
   if(cc&&j.show.image)cc.image=j.show.image;
- }catch(e){toast(e.message);view=prevView||"home";render();return}
+ }catch(e){if(!cachedP){toast(e.message);view=prevView||"home";render();return}}
  altLib.scrollTop=0;render();
 }
+const altBackHtml=()=>`<button class="altBack" data-alt-back aria-label="返回上一页">‹ 返回</button>`;
 function renderShow(){
  const j=podEps[detail];if(!j)return "";
  const s=j.show,q=searchQ.trim().toLowerCase();
@@ -357,11 +384,11 @@ function renderShow(){
  let all=j.episodes.map((e,i)=>({e,i})).filter(({e})=>!q||e.title.toLowerCase().includes(q));
  const epAsc=(pod.prefs||{}).epOrder==="asc";
  if(epAsc)all=all.slice().reverse();
- let h=`<div class="altShowHero">${coverHtml(s.image,s.title,"hero",true)}
+ let h=altBackHtml()+`<div class="altShowHero">${coverHtml(s.image,s.title,"hero",true)}
   <div style="flex:1;min-width:0"><div class="ht">${esc(s.title)}</div>
-  <div class="s">${esc(s.author||"")}${cat?" · "+esc(cat):""} · ${j.episodes.length} 集</div>
+  <div class="s">${esc(s.author||"")}${cat?" · "+esc(cat):""} · ${j.total||j.episodes.length} 集</div>
   <div class="heroBtns">${subbed
-   ?`<button class="altBtn ghost" data-refresh="${esc(s.id)}">刷新单集</button>`
+   ?`<button class="altBtn ghost" data-refresh="${esc(s.id)}">刷新单集</button><button class="altBtn danger" data-unsub="${esc(s.id)}">取消订阅</button>`
    :`<button class="altBtn" data-sub-url="${esc(s.url)}">订阅</button><span class="s">未订阅也能点下面单集试听</span>`}
   </div></div></div>
   ${s.desc?`<div class="secT">节目介绍</div><div class="altShowDesc">${esc(s.desc)}</div>`:""}
@@ -377,7 +404,7 @@ function renderShow(){
    <div class="s">${esc((e.date||"").slice(0,16))}${e.dur?" · "+fmt(e.dur):""}${playing?" · 正在播放":done?" · 已听完":p&&p.pos>5?" · 听到 "+fmt(p.pos):""}</div>
    ${pct&&!done?`<div class="altProg"><i style="width:${pct}%"></i></div>`:""}</div>
    <span class="op altPlayIco">${playing&&!audio.paused?ICO.pause:ICO.play}</span></div>`}).join("");
- if(all.length>epLimit)h+=`<button class="altBtn ghost" data-ep-more style="margin-top:12px">加载更多单集（已显示 ${epLimit} / ${all.length}）</button>`;
+ if(j.hasMore||all.length>epLimit)h+=`<button class="altBtn ghost" data-ep-more style="margin-top:12px">加载更多单集（已显示 ${Math.min(epLimit,all.length)} / ${j.total||all.length}）</button>`;
  return h;
 }
 
@@ -401,7 +428,7 @@ function renderBookHome(mode){
  if(mode==="home")return h;
  h+=`<div class="secT">书架</div>`;
  if(!visible.length)h+=`<div class="altEmpty">书架是空的。有声书默认读路由器「有声书」文件夹；其他 NAS/网盘文件夹在右上角头像的「有声书设置」里归类为有声书后会出现在这里。</div>`;
- /* 书架三列两行横滑 v20261230-1940 :同我的订阅/热门推荐效果,共用 .altSubScroll */
+ /* 书架三列两行横滑 v20261230-1940 (koh):同我的订阅/热门推荐效果,共用 .altSubScroll */
  else h+=`<div class="altSubScroll">`+visible.map(b=>{const p=b.progress;
    const pct=p&&b.count?Math.min(100,(((p.chIndex||0)+(p.dur?p.pos/p.dur:0))/b.count)*100):0;
    return `<div class="altTile" data-book="${esc(b.id)}">
@@ -411,7 +438,7 @@ function renderBookHome(mode){
  return h;
 }
 async function openBook(id,playCont){
- if(view!=="book")prevView=view;
+ if(view!=="book"){prevView=view;altSaveNav()}
  view="book";detail=id;searchQ="";
  if(bkChaps[id]&&!playCont){render();
   japi("/api/books/chapters?id="+encodeURIComponent(id)).then(j=>{
@@ -441,7 +468,7 @@ function chapRow(b,c,i,p){
 function renderBook(){
  const j=bkChaps[detail];if(!j)return "";
  const b=j.book,p=b.progress||{},q=searchQ.trim().toLowerCase();
- let h=`<div class="altCard" style="cursor:default;margin-top:12px">${coverHtml(b.cover,b.title,"",true)}
+ let h=altBackHtml()+`<div class="altCard" style="cursor:default;margin-top:12px">${coverHtml(b.cover,b.title,"",true)}
   <div style="flex:1;min-width:0"><div class="t">${esc(b.title)}</div>
   <div class="s">${esc(b.author||"")} · ${b.count} 讲${p.chId?" · 听到第 "+((p.chIndex||0)+1)+" 讲":""}</div></div>
   ${p.chId?`<button class="altBtn" data-book-cont="${esc(b.id)}">续听第 ${(p.chIndex||0)+1} 讲</button>`:""}</div>
@@ -523,7 +550,7 @@ async function loadSourcesInto(){
   const rows=[`<div class="altRow"><div class="main"><div class="t">${esc(j.local.name)}
     <span class="s"> · 歌曲</span></div><div class="s">${esc(j.local.path)} · ${j.local.count} 首</div></div></div>`,
    `<div class="altRow"><div class="main"><div class="t">有声书文件夹
-    <span class="s"> · 有声书</span></div><div class="s">${esc(bk.dir||"本地有声书")}</div></div></div>`];
+    <span class="s"> · 有声书</span></div><div class="s">${esc(bk.dir||"有声书目录")}</div></div></div>`];
   (j.sources||[]).forEach(s=>{
    const where=s.path||s.url||((s.host||"")+"/"+(s.share||"")+"/"+(s.subpath||""));
    rows.push(`<div class="altRow"><div class="main"><div class="t">${esc(s.name)}
@@ -545,25 +572,28 @@ async function loadSourcesInto(){
 function renderSubs(){
  let h=`<div class="secT">我的订阅</div>`;
  if(!pod.subs.length)h+=`<div class="altEmpty">还没有订阅，去「发现」一键订阅热门节目，或点头像在「播客订阅管理」里粘贴 RSS。</div>`;
- else h+=subsGridHtml();
+ else{h+=subsGridHtml();
+  h+=`<div class="secT">订阅管理</div><div class="muted" style="margin-bottom:8px">长按或右键订阅封面也可取消。取消订阅后收听进度和书签保留，重新订阅可继续听。</div>`
+   +pod.subs.map(s=>`<div class="altRow" data-show="${esc(s.id)}">${coverHtml(s.image,s.title)}
+    <div class="main"><div class="t">${esc(s.title)}</div><div class="s">${esc(s.author||"")}</div></div>
+    <button class="altBtn ghost op" data-refresh="${esc(s.id)}">刷新</button>
+    <button class="altBtn danger op" data-unsub="${esc(s.id)}">取消订阅</button></div>`).join("")}
  h+=`<div class="secT">热门推荐</div>`+hotGridHtml();
  return h;
 }
 let latestCache=null,latestLoading=false;
 async function loadLatest(){
  if(latestLoading)return;latestLoading=true;
+ if(!latestCache){const c=podLs("latest");if(c&&c.length)latestCache=c}
  try{
-  const subs=pod.subs.slice(0,10);
-  await Promise.all(subs.map(async s=>{
-   if(!podEps[s.id]){try{podEps[s.id]=await japi("/api/podcasts/episodes?id="+encodeURIComponent(s.id))}catch(e){}}
-  }));
-  const eps=[];
-  subs.forEach(s=>{const j=podEps[s.id];if(j&&j.episodes&&j.show)j.episodes.slice(0,3).forEach(e=>eps.push({show:j.show,ep:e}))});
-  eps.sort((a,b)=>String(b.ep.date||"").localeCompare(String(a.ep.date||"")));
-  latestCache=eps.slice(0,40);
- }finally{latestLoading=false;if(lib==="podcast"&&view==="home")render(true)}
+  const j=await japi("/api/podcasts/latest");
+  if(j.items&&j.items.length){latestCache=j.items;podLsSet("latest",j.items);
+   j.items.forEach(({show,ep})=>{if(!podEps[show.id])podEps[show.id]={show,episodes:[ep],total:1}})}
+  else if(!latestCache)latestCache=[];
+ }catch(e){if(!latestCache)latestCache=[]}
+ finally{latestLoading=false;if(lib==="podcast"&&view==="home")render(true)}
 }
-/* 最新单集进首页 v20261230-1900 :菜单去掉「最新」,首页我的订阅下方
+/* 最新单集进首页 v20261230-1900 (koh):菜单去掉「最新」,首页我的订阅下方
    显示各订阅最新单集前 10 集;无订阅不显示此区,汇总中先占位后自动刷新。 */
 function latestSectionHtml(){
  if(!pod.subs.length)return "";
@@ -677,7 +707,7 @@ function syncMiniPriority(){
  document.body.classList.toggle("musicMiniPriority",!altWin);
  return altWin;
 }
-/* 锁屏 MediaSession 同步当前库 v20261230-1820 : 播客/有声书播放时
+/* 锁屏 MediaSession 同步当前库 v20261230-1820 (koh): 播客/有声书播放时
    锁屏显示本集/本讲标题+节目/书名+封面,控制键对应长时收听
    (-15/+30/上一集下一集);切回音乐时音乐 play() 恢复自己的元数据与键位 */
 function syncMediaSession(){
@@ -687,10 +717,12 @@ function syncMediaSession(){
   const sig=cur.kind+"|"+curTitle()+"|"+curSub()+"|"+img;
   if(syncMediaSession._sig!==sig){
    syncMediaSession._sig=sig;
-   navigator.mediaSession.metadata=new MediaMetadata({
-    title:curTitle(),artist:curSub(),
-    album:cur.kind==="podcast"?"播客":"有声书",
-    artwork:img?[{src:new URL(img,location.href).href,sizes:"512x512"}]:[]});
+   const _info={title:curTitle(),artist:curSub(),
+    album:cur.kind==="podcast"?"播客":"有声书",_paused:audio.paused,
+    artwork:img?[{src:new URL(img,location.href).href,sizes:"512x512"}]:
+      [{src:new URL("/tingting-512.png",location.href).href,sizes:"512x512",type:"image/png"}]};
+   if(window.__ttMSSet)window.__ttMSSet(_info);
+   else navigator.mediaSession.metadata=new MediaMetadata(_info);
    const ms=navigator.mediaSession;
    ms.setActionHandler("play",()=>audio.play().catch(()=>{}));
    ms.setActionHandler("pause",()=>audio.pause());
@@ -700,8 +732,9 @@ function syncMediaSession(){
    ms.setActionHandler("previoustrack",()=>step(-1));
    ms.setActionHandler("nexttrack",()=>step(1));
   }
-  navigator.mediaSession.playbackState=audio.paused?"paused":"playing";
-  if(audio.duration&&isFinite(audio.duration)&&navigator.mediaSession.setPositionState){
+  if(window.__ttMSInfo)window.__ttMSInfo._paused=audio.paused;
+  if(document.hidden)navigator.mediaSession.playbackState=audio.paused?"paused":"playing";
+  if(document.hidden&&audio.duration&&isFinite(audio.duration)&&navigator.mediaSession.setPositionState){
    navigator.mediaSession.setPositionState({duration:audio.duration,
     playbackRate:audio.playbackRate||1,
     position:Math.min(audio.currentTime||0,audio.duration)});
@@ -723,31 +756,31 @@ function renderMini(){
   mini.dataset.sig=sig;mini.dataset.paused="";
   mini.innerHTML=`${coverHtml(curImg(),curSub())}<div class="main">
   <div class="t">${esc(curTitle())}</div><div class="s">${esc(curSub())} · <span class="miniTime">${timeTxt}</span></div></div>
-  <button data-mini="-15" aria-label="后退15秒">${ICO.back15}</button><button class="miniPlay" data-mini="play" aria-label="播放或暂停">${audio.paused?ICO.play:ICO.pause}</button><button data-mini="30" aria-label="前进30秒">${ICO.fwd30}</button>`;
+  <button data-mini="-15" aria-label="后退15秒">${ICO.back15}</button><button class="miniPlay" data-mini="play" aria-label="播放或暂停">${altEffPaused()?ICO.play:ICO.pause}</button><button data-mini="30" aria-label="前进30秒">${ICO.fwd30}</button>`;
  }else{
   const te=mini.querySelector(".miniTime");
   if(te&&te.textContent!==timeTxt)te.textContent=timeTxt;
-  const paused=audio.paused?"1":"0";
+  const paused=altEffPaused()?"1":"0";
   if(mini.dataset.paused!==paused){mini.dataset.paused=paused;
    const pb=mini.querySelector(".miniPlay");
-   if(pb)pb.innerHTML=audio.paused?ICO.play:ICO.pause;}
+   if(pb)pb.innerHTML=altEffPaused()?ICO.play:ICO.pause;}
  }
  mini.classList.toggle("show",!player.classList.contains("show"));
 }
 mini.addEventListener("click",e=>{
  const b=e.target.closest("[data-mini]");
  if(b){e.stopPropagation();
-  if(b.dataset.mini==="play")audio.paused?audio.play():audio.pause();
+  if(b.dataset.mini==="play")altTogglePlay();
   else audio.currentTime=Math.max(0,audio.currentTime+Number(b.dataset.mini));
   renderMini();return}
  openPlayer();
 });
 let altSheetKind="",altDescOpen=false,altDragEnd=0,altCloseTimer=null;
-/* 播放页同音乐封面效果 v20261230-1960 :同一封面放大模糊作背景
+/* 播放页同音乐封面效果 v20261230-1960 (koh):同一封面放大模糊作背景
    (常驻节点,换集才换图,不闪),veil 渐变融到封面色 --apBg;
    封面明暗 toneLight/toneDark 同音乐 coverLight/coverDark 逻辑
    (均亮>165 黑字),远程封面无 CORS 取不到色时回退跟随系统。 */
-let altArtEl=null,altVeilEl=null,altTone="",altToneUrl="";
+let altArtEl=null,altVeilEl=null,altShadeEl=null,altTone="",altToneUrl="";
 function applyAltTone(){
  player.classList.toggle("toneLight",altTone==="toneLight");
  player.classList.toggle("toneDark",altTone==="toneDark");
@@ -772,7 +805,7 @@ function syncAltTone(url){
    if(n){r/=n;g/=n;b/=n;
     const lum=.299*r+.587*g+.114*b,k=.68;
     const R=(lum+(r-lum)*k)*.82,G=(lum+(g-lum)*k)*.82,B=(lum+(b-lum)*k)*.82;
-    const light=matchMedia("(prefers-color-scheme: light)").matches;
+    const light=isLightMode();
     player.style.setProperty("--apBg",light
      ?`rgb(${244+(R-244)*.16|0},${244+(G-244)*.16|0},${246+(B-246)*.16|0})`
      :`rgb(${R*.42|0},${G*.42|0},${B*.42|0})`);
@@ -786,10 +819,10 @@ function syncAltTone(url){
   }catch(e){altTone="";altCoverAccent=null;applyAltAccent()}
   applyAltTone();
  };
- img.onerror=()=>{};
+ img.onerror=()=>{if(altToneUrl!==url)return;altTone=isLightMode()?"toneLight":"toneDark";applyAltTone()};
  img.src=url;
 }
-try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{
+try{window.addEventListener("tt-appearance-change",()=>{
  if(cur){const u=altToneUrl;altToneUrl="\u0001";syncAltTone(u)}})}catch(e){}
 function ensureAltArt(){
  if(!altArtEl){
@@ -799,11 +832,27 @@ function ensureAltArt(){
   altArtEl.querySelector("img").onerror=function(){this.removeAttribute("src")};
   altVeilEl=document.createElement("div");altVeilEl.className="altVeil";
   altVeilEl.setAttribute("aria-hidden","true");
+  altShadeEl=document.createElement("div");altShadeEl.className="altShade";
+  altShadeEl.setAttribute("aria-hidden","true");
  }
- if(altArtEl.parentNode!==player)player.prepend(altArtEl,altVeilEl);
+ if(altArtEl.parentNode!==player)player.prepend(altArtEl,altVeilEl,altShadeEl);
  const url=curImg(),im=altArtEl.querySelector("img");
- if(im&&im.dataset.src!==url){im.dataset.src=url;
-  if(url)im.src=url;else im.removeAttribute("src")}
+ if(im&&im.dataset.src!==url){im.dataset.src=url;im.style.filter="";im.classList.remove("rawBlur");
+  if(!url)im.removeAttribute("src");
+  else{/* v0300 预模糊:封面缩到128px画布一次模糊成静态小图,
+     CSS 不再对全屏大图实时 blur,鼠标移动/进度刷新不重绘滤镜 */
+   const pre=new Image();pre.crossOrigin="anonymous";
+   pre.onload=()=>{if(im.dataset.src!==url)return;
+    try{const c=document.createElement("canvas");c.width=c.height=512;
+     const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+     const sc=Math.max(512/pre.naturalWidth,512/pre.naturalHeight);
+     x.drawImage(pre,(512-pre.naturalWidth*sc)/2,(512-pre.naturalHeight*sc)/2,pre.naturalWidth*sc,pre.naturalHeight*sc);
+     if(window._gaussCanvas)_gaussCanvas(c,34);
+     im.style.filter="saturate(150%) brightness(.52)";
+     im.src=c.toDataURL("image/jpeg",.92)}
+    catch(e){im.src=url;im.classList.add("rawBlur")}};
+   pre.onerror=()=>{if(im.dataset.src===url){im.src=url;im.classList.add("rawBlur")}};
+   pre.src=url}}
  altArtEl.style.background=url?"":gradOf(curSub());
  syncAltTone(url);
 }
@@ -835,7 +884,7 @@ function openPlayer(){
  document.body.classList.add("altPlayerOpen");renderBottom();
  applyAltAccent();
  const desc=(cur.kind==="podcast"?((cur.ep.desc||"").trim()||"本集暂无简介"):"");
- player.innerHTML=`<div class="wrap"><div class="grab" id="altGrab"></div>
+ player.innerHTML=`<button class="altPlayerBack" id="altPlayerBack" aria-label="返回上一页">‹ 返回</button><div class="wrap"><div class="grab" id="altGrab"></div>
   <div class="coverZone ${desc?"hasDesc":""}" id="altCoverZone" style="display:${altDescOpen&&desc?"none":"flex"}">
    ${coverHtml(curImg(),curSub(),"big",true)}
    <div class="pt">${esc(curTitle())}</div>
@@ -863,7 +912,7 @@ function openPlayer(){
   </div>`;
  ensureAltArt();
  renderSheet();syncPlayer();
- $("altGrab").onclick=closePlayer;
+ $("altGrab").onclick=closePlayer;const pb=$("altPlayerBack");if(pb)pb.onclick=closePlayer;
  const seek=$("altSeek");
  seek.addEventListener("pointerdown",()=>scrubbing=true);
  seek.addEventListener("input",()=>{scrubbing=true;
@@ -874,7 +923,7 @@ function openPlayer(){
   if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;saveProgress()});
  player.querySelectorAll("[data-ctl]").forEach(b=>b.onclick=()=>{
   const v=b.dataset.ctl;
-  if(v==="play")audio.paused?audio.play():audio.pause();
+  if(v==="play")altTogglePlay();
   else if(v==="prev")step(-1);
   else if(v==="next")step(1);
   else audio.currentTime=Math.max(0,audio.currentTime+Number(v));
@@ -889,43 +938,53 @@ function openPlayer(){
    if(Date.now()-altDragEnd>350&&Math.hypot(e.clientX-sx,e.clientY-sy)<=12&&Date.now()-st<500)
     toggleAltDesc()})};
  if(desc){tapSwap($("altCoverZone"));tapSwap($("altDescView"))}
- /* 下滑回首页：抓手/封面/简介头跟手拖，过阈值关闭 */
- player.querySelectorAll("#altGrab,#altCoverZone,.descHead").forEach(el=>{
-  let sx=0,sy=0,dy=0,drag=false,pid=null;
-  el.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;dy=0;drag=false;pid=e.pointerId});
-  /* v2020:拖拽只经 rAF 写 transform/opacity(同音乐 swipe-down)。
-     此前每个 pointermove 直写样式,电脑鼠标事件密,整页模糊封面层
-     逐事件重绘,older Mac 堵住主线程:松手后播放页卡在半截半透明
-     约2秒才关(视频帧实测)。拖/关期间 altDragging 关背景模糊
-     与毛玻璃,合成只剩 transform。 */
-  let raf=0;
-  const paint=()=>{raf=0;player.style.transform=`translateY(${dy*.92}px)`;
-   player.style.opacity=String(Math.max(.55,1-dy/520))};
-  el.addEventListener("pointermove",e=>{
-   if(pid!==null&&e.pointerId!==pid)return;
-   const mx=e.clientX-sx,my=e.clientY-sy;
-   if(!drag&&my>14&&my>Math.abs(mx)*1.4){drag=true;player.style.transition="none";
-    player.classList.add("altDragging");
-    /* v2010:捕获指针,电脑上拖出封面区/窗口外松手也能收到收尾 */
-    try{el.setPointerCapture(e.pointerId)}catch(_){}
-    window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
-    window.addEventListener("blur",end)}
-   if(drag){dy=Math.max(0,my);if(!raf)raf=requestAnimationFrame(paint);
-    e.preventDefault()}});
-  const end=()=>{window.removeEventListener("pointerup",end);
-   window.removeEventListener("pointercancel",end);window.removeEventListener("blur",end);
-   if(!drag){pid=null;return}drag=false;pid=null;altDragEnd=Date.now();
+ /* 下滑关闭对标音乐版 v0600(koh):整页触摸跟手(封面位置也灵,
+    点封面看简介只认轻点不拦截滑动),阈值/速度/回弹同音乐:
+    起拖 8px 且纵>横*1.2,关闭 dy>110 或速度>.45 或 >22%屏高。 */
+ (function(){
+  let sx=0,sy=0,dy=0,drag=false,active=false,raf=0,lastY=0,lastT=0,vel=0;
+  const excluded=t=>t.closest("#altSeek,button,.altSheet,input")||
+   (t.closest(".descScroll")&&t.closest(".descScroll").scrollTop>0);
+  const paint=()=>{raf=0;player.style.transform=`translateY(${dy}px)`;
+   player.style.opacity=String(Math.max(.92,1-dy/2600))};
+  player.ontouchstart=e=>{
+   if(e.touches.length!==1||excluded(e.target)){active=false;return}
+   active=true;drag=false;dy=0;vel=0;
+   sy=lastY=e.touches[0].clientY;sx=e.touches[0].clientX;lastT=performance.now();
+   player.style.transition="none"};
+  player.ontouchmove=e=>{
+   if(!active)return;
+   const t=e.touches[0],ndy=t.clientY-sy,dx=t.clientX-sx,now=performance.now();
+   if(!drag){
+    if(ndy>8&&ndy>Math.abs(dx)*1.2){drag=true;player.classList.add("altDragging")}
+    else if(Math.abs(dx)>12||ndy<-12){active=false;return}
+    else return}
+   e.preventDefault();
+   dy=Math.max(0,ndy);
+   if(now>lastT)vel=.7*vel+.3*((t.clientY-lastY)/(now-lastT));
+   lastY=t.clientY;lastT=now;
+   if(!raf)raf=requestAnimationFrame(paint)};
+  const end=cancelled=>{
+   if(!active)return;active=false;
    if(raf){cancelAnimationFrame(raf);raf=0}
-   player.style.transition="transform .3s cubic-bezier(.32,.72,.24,1),opacity .3s";
-   if(dy>96){player.style.transform="translateY(105%)";player.style.opacity="0";
+   if(!drag)return;drag=false;altDragEnd=Date.now();
+   const h=player.clientHeight||innerHeight;
+   player.style.transition="transform .32s cubic-bezier(.32,.72,.24,1),opacity .32s";
+   if(!cancelled&&(dy>110||vel>.45||dy>h*.22)){
+    player.style.transform="translateY(105%)";player.style.opacity="0";
     if(altCloseTimer)clearTimeout(altCloseTimer);
-    altCloseTimer=setTimeout(()=>{altCloseTimer=null;closePlayer()},290)}
-   else{player.style.transform="";player.style.opacity="";
+    altCloseTimer=setTimeout(()=>{altCloseTimer=null;
+     player.classList.remove("altDragging");closePlayer()},300);
+   }else{
+    player.style.transform="";player.style.opacity="";
     setTimeout(()=>{player.classList.remove("altDragging");
-     if(!player.style.transform)player.style.transition=""},320)}};
-  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
-  el.addEventListener("lostpointercapture",end);
- });
+     if(!player.style.transform)player.style.transition=""},340)}
+   const swallow=ev=>{ev.stopPropagation();ev.preventDefault()};
+   document.addEventListener("click",swallow,{capture:true,once:true});
+   setTimeout(()=>document.removeEventListener("click",swallow,{capture:true}),350)};
+  player.ontouchend=()=>end(false);
+  player.ontouchcancel=()=>end(true);
+ })();
  renderMini();
 }
 function renderSheet(){
@@ -1005,9 +1064,9 @@ function syncPlayer(){
  if($("altCur").textContent!==ct)$("altCur").textContent=ct;
  if($("altRem").textContent!==rt)$("altRem").textContent=rt;
  const big=player.querySelector(".ctrls .big");
- if(big&&big.dataset.paused!==(audio.paused?"1":"0")){
-  big.dataset.paused=audio.paused?"1":"0";
-  big.innerHTML=audio.paused?ICO.play:ICO.pause;}
+ if(big&&big.dataset.paused!==(altEffPaused()?"1":"0")){
+  big.dataset.paused=altEffPaused()?"1":"0";
+  big.innerHTML=altEffPaused()?ICO.play:ICO.pause;}
 }
 function step(dir){
  if(!cur)return;
@@ -1020,6 +1079,189 @@ function step(dir){
   if(n>=0&&n<eps.length)playEpisode(cur.show,eps[n],0);
  }
 }
+/* 播客/有声书跨设备同步 v0400:同音乐 Spotify 式——服务端按账号存当前
+   单集/章节+进度+播放状态,SSE+轮询推送;另一端镜像显示正在播放,
+   一端播另一端暂停,点播放接管、点暂停遥控暂停。 */
+const altSyncId=(()=>{try{let v=localStorage.getItem("syncDeviceId");
+  if(!v){v="d"+Math.random().toString(36).slice(2,10);localStorage.setItem("syncDeviceId",v)}return v}
+  catch(e){return "d"+Math.random().toString(36).slice(2,10)}})();
+const altSyncDevName=/iPhone|iPad/.test(navigator.userAgent)?"手机":
+  (/Macintosh|Windows|Linux/.test(navigator.userAgent)?"电脑":"其他设备");
+let altSyncRev=0,altSyncRole=null,altSyncSt=null,_altSyncApply=false;
+function altPosNow(){
+  if(altSyncRole==="remote"&&altSyncSt){
+    let p=altSyncSt.position||0;
+    if(altSyncSt.playing)p+=Math.max(0,(Date.now()-altSyncSt.updatedAt)/1000)*(altSyncSt.speed||1);
+    const d=altSyncSt.duration||audio.duration;
+    if(isFinite(d)&&d>0)p=Math.min(p,d);
+    return p;
+  }
+  return audio.currentTime||0;
+}
+function altEffPaused(){return altSyncRole==="remote"&&altSyncSt?!altSyncSt.playing:audio.paused}
+function altSyncBody(extra){
+  if(!cur)return null;
+  const b={deviceId:altSyncId,deviceName:altSyncDevName,
+    activeDevice:extra.activeDevice||(altSyncRole==="remote"&&altSyncSt?altSyncSt.activeDevice:altSyncId),
+    kind:cur.kind,position:extra.position!=null?extra.position:altPosNow(),
+    duration:(isFinite(audio.duration)&&audio.duration)?audio.duration:((altSyncSt&&altSyncSt.duration)||0),
+    playing:extra.playing!=null?extra.playing:(altSyncRole==="remote"&&altSyncSt?!!altSyncSt.playing:!audio.paused),
+    speed:audio.playbackRate||1.25,heartbeat:!!extra.heartbeat,baseRev:altSyncRev};
+  if(cur.kind==="podcast"){
+    b.show={id:cur.show.id,title:cur.show.title,image:cur.show.image||"",url:cur.show.url||""};
+    b.ep={id:cur.ep.id,title:cur.ep.title,audio:cur.ep.audio,image:cur.ep.image||"",
+      desc:(cur.ep.desc||"").slice(0,2000),date:cur.ep.date||""};
+  }else{
+    b.book={id:cur.book.id,title:cur.book.title,cover:cur.book.cover||""};
+    b.chIndex=cur.index;b.chId=cur.ch.id;b.chTitle=cur.ch.title;
+  }
+  return b;
+}
+function altSyncPush(extra={}){
+  if(_altSyncApply||!cur)return;
+  const body=altSyncBody(extra);if(!body)return;
+  fetch("/api/alt-sync/state",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{
+      if(j&&j.rev)altSyncRev=Math.max(altSyncRev,j.rev);
+      if(j&&j.ok===false&&j.state){altSyncApply(j.state);return}
+      altSyncSt=Object.assign({},body,{rev:altSyncRev,origin:altSyncId,updatedAt:Date.now()});
+      altSyncRole=body.activeDevice===altSyncId?"active":"remote";
+    }).catch(()=>{});
+}
+function altTogglePlay(){
+  if(altSyncRole==="remote"&&altSyncSt){
+    if(altSyncSt.playing){ /* 遥控暂停正在播的另一端 */
+      altSyncSt.playing=false;altSyncSt.position=altPosNow();altSyncSt.updatedAt=Date.now();
+      altSyncPush({playing:false});renderMini();syncPlayer();return;
+    }
+    /* 接管到本端续播 */
+    altSyncRole="active";
+    if(audio.readyState>=1&&Math.abs(audio.currentTime-altPosNow())>2)
+      try{audio.currentTime=altPosNow()}catch(e){}
+    audio.play().catch(()=>{});
+    altSyncPush({activeDevice:altSyncId,playing:true});
+    renderMini();syncPlayer();return;
+  }
+  audio.paused?audio.play().catch(()=>{}):audio.pause();
+}
+async function altSyncSetCur(st,pos,playIt){
+  _altSyncApply=true;
+  try{
+    if(st.kind==="podcast"){
+      const same=cur&&cur.kind==="podcast"&&cur.ep.id===st.ep.id;
+      if(!same){
+        const main=$("audio");if(main&&!main.paused)main.pause();
+        cur={kind:"podcast",show:st.show,ep:st.ep};lastActive="alt";
+        audio.src=st.ep.audio;pendingSeek=pos;
+        if(audio.readyState>=1)audio.currentTime=pos;
+      }else if(audio.readyState>=1&&Math.abs(audio.currentTime-pos)>2.5){
+        try{audio.currentTime=pos}catch(e){}
+      }
+    }else{
+      const same=cur&&cur.kind==="book"&&cur.book.id===st.book.id&&cur.index===st.chIndex;
+      if(!same){
+        if(!bkChaps[st.book.id]){
+          const j=await japi("/api/books/chapters?id="+encodeURIComponent(st.book.id));
+          bkChaps[st.book.id]=j;
+        }
+        const j=bkChaps[st.book.id],idx=Math.min(st.chIndex,j.chapters.length-1);
+        const main=$("audio");if(main&&!main.paused)main.pause();
+        cur={kind:"book",book:j.book,ch:j.chapters[idx],index:idx,list:j.chapters};
+        lastActive="alt";
+        audio.src="/api/books/stream?id="+encodeURIComponent(st.book.id)+
+          "&ch="+encodeURIComponent(j.chapters[idx].id);
+        pendingSeek=pos;
+        if(audio.readyState>=1)audio.currentTime=pos;
+      }else if(audio.readyState>=1&&Math.abs(audio.currentTime-pos)>2.5){
+        try{audio.currentTime=pos}catch(e){}
+      }
+    }
+    if(st.speed)audio.playbackRate=st.speed;
+    const _ss=window.__ttSessSt;
+    const _blocked=_ss&&_ss.playing&&(_ss.activeDevice!==altSyncId||
+      (_ss.kind!=="podcast"&&_ss.kind!=="book"));
+    if(playIt&&audio.paused&&!_blocked)await audio.play().catch(()=>{});
+    if((!playIt||_blocked)&&!audio.paused)audio.pause();
+  }catch(e){}
+  _altSyncApply=false;
+  if(player.classList.contains("show"))openPlayer();
+  renderMini();syncPlayer();
+}
+async function altSyncApply(st,force){
+  if(!st||!st.rev||st.rev<=altSyncRev)return;
+  altSyncRev=st.rev;
+  const prevRole=altSyncRole;
+  altSyncSt=st;
+  if(st.origin===altSyncId&&!force){
+    altSyncRole=st.activeDevice===altSyncId?"active":"remote";return}
+  const pos=(st.position||0)+(st.playing?
+    Math.max(0,(Date.now()-st.updatedAt)/1000)*(st.speed||1):0);
+  if(st.activeDevice===altSyncId){
+    altSyncRole="active";
+    await altSyncSetCur(st,pos,!!st.playing);
+  }else{
+    altSyncRole="remote";
+    await altSyncSetCur(st,pos,false);
+    if(prevRole==="active"&&st.playing)
+      toast("已在"+(st.deviceName||"其他设备")+"播放");
+  }
+  renderMini();syncPlayer();
+}
+async function altSyncInit(){
+  try{
+    const st=await japi("/api/alt-sync/state");
+    if(st&&st.rev){
+      const age=Date.now()-st.updatedAt;
+      if(st.activeDevice===altSyncId){
+        if(st.playing&&age>15000){st.playing=false;await altSyncApply(st,true);
+          altSyncPush({playing:false,position:altPosNow()});}
+        else await altSyncApply(st,true);
+      }else if(st.playing&&age<1800000){
+        await altSyncApply(st,true);
+        toast("正在"+(st.deviceName||"其他设备")+"播放");
+      }else if(!st.playing&&age<86400000){
+        await altSyncApply(st,true);
+      }else{altSyncRev=st.rev;altSyncSt=st}
+    }
+  }catch(e){}
+  let esRetry=500;
+  const connectES=()=>{try{
+    const es=new EventSource("/api/alt-sync/events");
+    es.onopen=()=>{esRetry=500;poll()};
+    es.onmessage=e=>{try{altSyncApply(JSON.parse(e.data))}catch(_){}};
+    es.onerror=()=>{try{es.close()}catch(_){}
+      setTimeout(connectES,esRetry);esRetry=Math.min(8000,esRetry*2)};
+  }catch(e){setTimeout(connectES,esRetry);esRetry=Math.min(8000,esRetry*2)}};
+  connectES();
+  setInterval(()=>{if(altSyncRole==="active"&&!audio.paused&&cur)
+    altSyncPush({heartbeat:true})},5000);
+  const poll=()=>{if(document.hidden||altSyncRole==="active")return;
+    japi("/api/alt-sync/state").then(st=>altSyncApply(st)).catch(()=>{})};
+  setInterval(poll,6000); /* SSE为主,轮询兜底降频防发热 */
+  window.addEventListener("focus",poll);
+  window.addEventListener("pageshow",poll);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)return;
+    if(altSyncRole==="active"&&!audio.paused)altSyncPush({heartbeat:true});
+    else poll();
+  });
+  setInterval(()=>{if(altSyncRole==="remote"&&altSyncSt&&altSyncSt.playing&&
+    !document.hidden){renderMini();syncPlayer()}},1000);
+}
+/* v2700 统一会话钩子:被其他端/其他库抢占时暂停本库;镜像 pill
+   点按接管播客/有声书到本端;会话远程时角色置 remote 防迟到心跳抢回 */
+window.__ttAltPause=()=>{if(!audio.paused)audio.pause()};
+window.__ttAltSetRemote=()=>{if(cur)altSyncRole="remote"};
+window.__ttAltTakeover=async(st)=>{
+  if(!(cur&&altSyncRole==="remote")){
+    try{const fresh=await japi("/api/alt-sync/state");
+      if(fresh&&fresh.rev){altSyncRev=0;await altSyncApply(fresh,true)}}catch(e){}
+  }
+  if(altSyncRole==="remote"&&altSyncSt){altTogglePlay();return}
+  altSyncRole="active";audio.play().catch(()=>{});
+  altSyncPush({activeDevice:altSyncId,playing:true});
+};
+setTimeout(()=>{altSyncInit()},1500);
 async function savePrefs(kind){
  const k=kind||(cur?cur.kind:(lib==="podcast"?"podcast":"book"));
  try{await post(k==="podcast"?"/api/podcasts/prefs":"/api/books/prefs",prefsFor(k))}catch(e){}
@@ -1043,7 +1285,7 @@ async function saveProgress(){
 audio.addEventListener("loadedmetadata",()=>{
  if(pendingSeek!=null&&audio.duration){audio.currentTime=Math.min(pendingSeek,Math.max(0,audio.duration-1))}
  pendingSeek=null;syncPlayer();renderMini()});
-audio.addEventListener("seeked",()=>{saveProgress();syncPlayer()});
+audio.addEventListener("seeked",()=>{saveProgress();syncPlayer();if(!_altSyncApply&&altSyncRole==="active")altSyncPush({})});
 let lastSyncSec=-1;
 audio.addEventListener("timeupdate",()=>{
  /* v1990 发热:timeupdate 约4次/秒,此前每次写进度条/时间触发
@@ -1055,12 +1297,12 @@ audio.addEventListener("timeupdate",()=>{
  if(sleepDeadline&&!audio.paused&&Date.now()>=sleepDeadline){
   sleepDeadline=0;audio.pause();toast("睡眠定时到，已暂停");saveProgress()}
 });
-audio.addEventListener("play",()=>{lastActive="alt";const m=$("audio");if(m&&!m.paused)m.pause();syncPlayer();renderMini()});
+audio.addEventListener("play",()=>{lastActive="alt";const m=$("audio");if(m&&!m.paused)m.pause();syncPlayer();renderMini();if(!_altSyncApply){altSyncRole="active";altSyncPush({activeDevice:altSyncId,playing:true})}});
 /* 音乐开始播:暂停播客/有声书,迷你窗切回音乐,只留一个 */
 (function(){const m=$("audio");if(!m)return;
  m.addEventListener("play",()=>{lastActive="music";if(cur&&!audio.paused)audio.pause();renderMini()});
  m.addEventListener("pause",()=>renderMini())})();
-audio.addEventListener("pause",()=>{saveProgress();syncPlayer();renderMini()});
+audio.addEventListener("pause",()=>{saveProgress();syncPlayer();renderMini();if(!_altSyncApply&&altSyncRole==="active")altSyncPush({playing:false})});
 audio.addEventListener("ended",()=>{
  saveProgress();
  if(sleepEnd){toast(cur&&cur.kind==="podcast"?"本集结束，已暂停":"本讲结束，已暂停");return}
@@ -1070,7 +1312,7 @@ audio.addEventListener("ended",()=>{
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveProgress()});
 window.addEventListener("pagehide",()=>saveProgress());
 
-/* ---- 键盘快捷键按当前库 v20261230-1850  ----
+/* ---- 键盘快捷键按当前库 v20261230-1850 (koh) ----
    此前空格/方向键等只绑音乐:播着有声书按空格想暂停,结果音乐响了。
    现在 capture 阶段先判当前库:播客/有声书正在播,或正看着播客/有声书库
    且当前集/讲属于该库 -> 快捷键控制播客/有声书并拦下,不让音乐处理;
@@ -1103,7 +1345,7 @@ document.addEventListener("keydown",e=>{
  if(!cur||(!altPlaying&&inAltLib&&cur.kind!==lib)){
   if(!e.repeat)toast(lib==="book"?"先点一讲播放":"先点一集播放");return}
  if(k===" "||e.code==="Space"){
-  if(!e.repeat){audio.paused?audio.play().catch(()=>{}):audio.pause();syncPlayer();renderMini()}
+  if(!e.repeat){altTogglePlay();syncPlayer();renderMini()}
   return}
  if(k==="ArrowLeft"||k==="ArrowRight"){
   const d=k==="ArrowLeft"?-15:30;
@@ -1129,19 +1371,43 @@ document.addEventListener("keydown",e=>{
  /* f/q/l 在播客/有声书库不做事(已拦下,不会误触音乐收藏/队列/歌词) */
 },true);
 
+/* v0300 长按/右键订阅封面取消订阅(三端) */
+let altLpTimer=0,altLpFired=0;
+function altUnsubAsk(id){const s=pod.subs.find(x=>x.id===id);if(!s)return;
+ const b=document.createElement("button");b.dataset.unsub=id;
+ b.style.display="none";altLib.appendChild(b);b.click();b.remove()}
+altLib.addEventListener("contextmenu",e=>{const tile=e.target.closest("[data-show]");
+ if(tile&&pod.subs.some(x=>x.id===tile.dataset.show)){e.preventDefault();altUnsubAsk(tile.dataset.show)}});
+altLib.addEventListener("pointerdown",e=>{const tile=e.target.closest("[data-show]");
+ if(!tile||e.pointerType==="mouse")return;
+ clearTimeout(altLpTimer);
+ altLpTimer=setTimeout(()=>{altLpFired=Date.now();altUnsubAsk(tile.dataset.show)},560)});
+["pointerup","pointercancel","pointermove"].forEach(ev=>
+ altLib.addEventListener(ev,()=>clearTimeout(altLpTimer),{passive:true}));
 /* ---- clicks ---- */
 altLib.addEventListener("click",async e=>{
  const t=e.target;
+ if(t.closest("[data-alt-back]")){if(altRestoreNav())return;view=(prevView&&prevView!==view)?prevView:(lib==="book"?"shelf":"home");altLib.scrollTop=0;render();return}
  if(t.closest("[data-retry-lib]")){libLoaded[lib]=false;switchLib(lib);return}
- if(t.closest("[data-ep-more]")){epLimit+=200;render(true);return}
+ if(t.closest("[data-ep-more]")){const j=podEps[detail];
+  if(j&&j.hasMore){t.closest("[data-ep-more]").textContent="加载中…";
+   try{const n=await japi(podPageUrl(j,j.episodes.length));
+    j.episodes=j.episodes.concat(n.episodes);j.total=n.total;j.hasMore=n.hasMore;
+    podLsSet(detail,{show:j.show,episodes:j.episodes.slice(0,100),total:j.total,hasMore:j.hasMore});
+   }catch(e){toast(e.message)}}
+  epLimit+=100;render(true);return}
  if(t.closest("[data-ep-order]")){pod.prefs=pod.prefs||{};
-  pod.prefs.epOrder=pod.prefs.epOrder==="asc"?"desc":"asc";epLimit=200;
-  savePrefs("podcast");render(true);return}
+  pod.prefs.epOrder=pod.prefs.epOrder==="asc"?"desc":"asc";epLimit=100;
+  savePrefs("podcast");
+  const j0=podEps[detail];
+  if(j0){try{const n=await japi(podPageUrl(j0,0));podEps[detail]=n;
+   podLsSet(detail,{show:n.show,episodes:n.episodes,total:n.total,hasMore:n.hasMore})}catch(e){}}
+  render(true);return}
  if(t.closest("[data-chap-prev]")){chapStart=Math.max(0,chapStart-200);chapLimit+=200;render(true);return}
  if(t.closest("[data-chap-jump]")){const j=bkChaps[detail],p=j.book.progress||{};
   chapStart=Math.max(0,(p.chIndex||0)-20);chapLimit=200;render();return}
  const go=t.closest("[data-goto]");
- if(go){view=go.dataset.goto;render();return}
+ if(go){altNavStack=[];view=go.dataset.goto;altLib.scrollTop=0;render();return}
  const lat=t.closest("[data-latest]");
  if(lat&&latestCache){const {show,ep}=latestCache[Number(lat.dataset.latest)];
   const p=(pod.progress||{})[ep.id];
@@ -1169,7 +1435,7 @@ altLib.addEventListener("click",async e=>{
   playEpisode(show,{id:cont.dataset.cont,title:p.title,audio:p.audio,image:p.image,dur:p.dur,desc:p.desc||""},p.pos);return}
  const hot=t.closest("[data-hot]");
  if(hot&&!t.closest("[data-sub-url]")){openPreview(hot.dataset.hot);return}
- const show=t.closest("[data-show]");if(show){openShow(show.dataset.show);return}
+ const show=t.closest("[data-show]");if(show&&!t.closest("[data-unsub],[data-refresh]")){if(Date.now()-altLpFired<700)return;openShow(show.dataset.show);return}
  const ep=t.closest("[data-ep]");
  if(ep){const j=podEps[detail],item=j.episodes[Number(ep.dataset.ep)];
   if(cur&&cur.kind==="podcast"&&cur.ep.id===item.id){openPlayer();return}
@@ -1200,7 +1466,7 @@ altLib.addEventListener("click",async e=>{
   }catch(err){toast(err.message);sub.disabled=false;sub.textContent="订阅"}return}
  const unsub=t.closest("[data-unsub]");
  if(unsub){const s=pod.subs.find(x=>x.id===unsub.dataset.unsub);
-  if(!confirm("取消订阅「"+(s?s.title:"这个节目")+"」？收听进度会保留。"))return;
+  if(!confirm("取消订阅「"+(s?s.title:"这个节目")+"」？收听进度和书签会保留，重新订阅可继续听。"))return;
   await post("/api/podcasts/unsubscribe",{id:unsub.dataset.unsub});
   pod=await japi("/api/podcasts");latestCache=null;toast("已取消订阅");render(true);return}
  if(t.id==="rssAdd"){
@@ -1235,8 +1501,11 @@ altLib.addEventListener("input",e=>{
  const inp=e.target.closest&&e.target.closest("[data-alt-search]");
  if(!inp)return;
  clearTimeout(searchTimer);
- searchTimer=setTimeout(()=>{
-  searchQ=inp.value;epLimit=200;render(true);
+ searchTimer=setTimeout(async()=>{
+  searchQ=inp.value;epLimit=100;
+  const j0=podEps[detail];
+  if(j0&&view==="show"){try{const n=await japi(podPageUrl(j0,0));podEps[detail]=n}catch(e){}}
+  render(true);
   const n=document.querySelector("[data-alt-search]");
   if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}
  },180);
@@ -1267,7 +1536,7 @@ function injectMenu(){
   const logout=$("mLogout");menu.insertBefore(b,logout);return b};
  mk("mPodSubs","播客订阅管理",async()=>{await switchLib("podcast");view="settings";render()});
  mk("mBookSet","有声书设置",async()=>{await switchLib("book");view="settings";render()});
- const ver=$("verTag");if(ver)ver.textContent="版本 v20261230-1940";
+
 }
 let bootBusy=false;
 const bootObs=new MutationObserver(()=>{
@@ -1277,7 +1546,7 @@ const bootObs=new MutationObserver(()=>{
 });
 bootObs.observe(document.body,{childList:true,subtree:true});
 bindSwitchers();injectMenu();
-setInterval(bindSwitchers,2000);
+const _bsIv=setInterval(()=>{bindSwitchers();if(document.querySelector('#topbar h1')?.dataset.libBound)clearInterval(_bsIv)},2000);
 /* v1880 空闲预取书架+封面,第一次切有声书也秒开(只读接口,失败静默) */
 setTimeout(()=>{if(libLoaded.book&&bk.books.length){bk.books.forEach(b=>{if(b.cover){const i=new Image();i.src=b.cover}});return}
  japi("/api/books").then(j=>{bk=j;libLoaded.book=true;saveBkCache();

@@ -63,7 +63,7 @@
 .altBtn{border:0;cursor:pointer;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;
  background:var(--altAccent,#8b5cf6);color:#fff}
 .altBtn.ghost{background:rgba(127,127,140,.18);color:inherit}
-.altBtn.danger{background:rgba(220,60,60,.16);color:#ff7b7b}
+.altBtn.danger{background:rgba(255,69,58,.22);color:#ffa49e;border:1px solid rgba(255,105,97,.45);font-weight:750}
 .altBtn:disabled{opacity:.5}
 .altEmpty{padding:26px;border-radius:20px;background:rgba(127,127,140,.1);
  color:var(--muted,rgba(255,255,255,.65));line-height:1.6}
@@ -165,19 +165,20 @@
  #altPlayer img.big,#altPlayer .altCover.big{width:min(38dvh,200px);margin-bottom:16px}
  #altPlayer .grab{margin-bottom:12px}
 }
-@media(prefers-color-scheme:light){
- #libMenu{background:rgba(255,255,255,.78);border-color:rgba(20,20,30,.1)}
- #libMenu button{color:#17171c}
- #libMenu button:hover{background:rgba(20,20,30,.06)}
- #altMini{background:rgba(255,255,255,.72);color:#17171c;border-color:rgba(20,20,30,.1)}
- #altMini button{color:#17171c}
- #altPlayer{--apText:#17171c;--apMuted:rgba(23,23,28,.58);--apLine:rgba(23,23,28,.12);
+
+ :root[data-appearance="light"] #libMenu{background:rgba(255,255,255,.78);border-color:rgba(20,20,30,.1)}
+ :root[data-appearance="light"] .altBtn.danger{background:rgba(220,38,38,.10);color:#b42318;border-color:rgba(180,35,24,.38)}
+ :root[data-appearance="light"] #libMenu button{color:#17171c}
+ :root[data-appearance="light"] #libMenu button:hover{background:rgba(20,20,30,.06)}
+ :root[data-appearance="light"] #altMini{background:rgba(255,255,255,.72);color:#17171c;border-color:rgba(20,20,30,.1)}
+ :root[data-appearance="light"] #altMini button{color:#17171c}
+ :root[data-appearance="light"] #altPlayer{--apText:#17171c;--apMuted:rgba(23,23,28,.58);--apLine:rgba(23,23,28,.12);
   --apChip:rgba(23,23,28,.05);--apOnBg:#17171c;--apOnText:#fff;
   background:linear-gradient(180deg,#f7f7f9,#ececf0 62%)}
- #altPlayer.book{background:linear-gradient(180deg,#f8f5f0,#efe9e0 62%)}
- #altPlayer img.big,#altPlayer .altCover.big{box-shadow:0 20px 48px rgba(20,20,30,.18)}
- #altPlayer .ctrls .big{box-shadow:0 12px 28px rgba(20,20,30,.2)}
-}
+ :root[data-appearance="light"] #altPlayer.book{background:linear-gradient(180deg,#f8f5f0,#efe9e0 62%)}
+ :root[data-appearance="light"] #altPlayer img.big,:root[data-appearance="light"] #altPlayer .altCover.big{box-shadow:0 20px 48px rgba(20,20,30,.18)}
+ :root[data-appearance="light"] #altPlayer .ctrls .big{box-shadow:0 12px 28px rgba(20,20,30,.2)}
+
 @media(prefers-reduced-motion:reduce){
  #altLib.show,#altPlayer.show,#altMini.show,#libMenu.show{animation:none}
 }
@@ -227,15 +228,15 @@ body.authOpen #altBottom{display:none!important}
  #altMini.altAbove{left:100px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom))}
  #altLib{padding-bottom:170px}
 }
-@media(prefers-color-scheme:light){
- #altBottom{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.5) 38%,rgba(235,238,245,.55) 100%);
+
+ :root[data-appearance="light"] #altBottom{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.5) 38%,rgba(235,238,245,.55) 100%);
   border-color:rgba(255,255,255,.85);
   box-shadow:0 18px 44px rgba(31,58,86,.24),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.5)}
- #altBottom button{color:rgba(23,23,28,.72)}
- #altBottom button.on{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(240,242,248,.85));
+ :root[data-appearance="light"] #altBottom button{color:rgba(23,23,28,.72)}
+ :root[data-appearance="light"] #altBottom button.on{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(240,242,248,.85));
   border-color:rgba(20,20,30,.07);
   box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(31,58,86,.16)}
-}
+
 @media(prefers-reduced-motion:reduce){#altBottom{animation:none}}
 
 /* 底栏质感/位置同步音乐版 v20261230-1770: 竖屏与 #bottomNav/#player 同参数
@@ -244,16 +245,16 @@ body.authOpen #altBottom{display:none!important}
  #altBottom{left:24px;right:24px;bottom:18px;height:64px;padding:6px;border-radius:32px}
  #altMini.altAbove{left:24px;right:24px;bottom:92px;border-radius:32px}
 }
-@media(prefers-color-scheme:light){
- #altBottom{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.60));
+
+ :root[data-appearance="light"] #altBottom{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.60));
   border-color:rgba(23,23,28,.09);
   box-shadow:0 18px 48px rgba(31,34,48,.18),inset 0 1px 0 rgba(255,255,255,.9)}
- #altBottom button{color:var(--muted,rgba(23,23,28,.6))}
- #altBottom button.on{color:var(--altAccent,#8b5cf6);
+ :root[data-appearance="light"] #altBottom button{color:var(--muted,rgba(23,23,28,.6))}
+ :root[data-appearance="light"] #altBottom button.on{color:var(--altAccent,#8b5cf6);
   background:linear-gradient(180deg,rgba(127,127,140,.16),rgba(255,255,255,.35));
   border-color:rgba(23,23,28,.08);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(31,34,48,.10)}
-}
+
 
 /* 三库只显一个迷你窗 v20261230-1780: 当前播放优先,另一窗隐藏;
    胜出的窗占音乐迷你窗原位(竖屏 bottom92/左右24/圆角32) */
@@ -269,7 +270,7 @@ body.musicMiniPriority #player{z-index:46}
  body.altLibOpen.musicMiniPriority #player{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
 
-/* 任一播放页打开隐藏所有底栏 v20261230-1790 : 音乐播放页(body.fullOpen)
+/* 任一播放页打开隐藏所有底栏 v20261230-1790 (koh): 音乐播放页(body.fullOpen)
    与播客/有声书播放页(body.altPlayerOpen)打开时,音乐底栏/播客底栏/两迷你窗全藏,
    不再叠在播放页底部(此前 #full 与 #altBottom 同 z45,后渲染的 altBottom 盖上去) */
 body.fullOpen #altBottom,body.altPlayerOpen #altBottom,
@@ -298,15 +299,15 @@ body.fullOpen #altMini,body.altPlayerOpen #player,body.altPlayerOpen #altMini{di
 .altCard .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .altCard .altBtn{flex:0 0 auto}
 .altClamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(prefers-color-scheme:light){
- .altCard{background:rgba(255,255,255,.66);border-color:rgba(23,23,28,.08);
+
+ :root[data-appearance="light"] .altCard{background:rgba(255,255,255,.66);border-color:rgba(23,23,28,.08);
   box-shadow:0 10px 28px rgba(31,34,48,.08),inset 0 1px 0 rgba(255,255,255,.9)}
- .altCard:hover{background:rgba(255,255,255,.85)}
- .altEmpty{background:rgba(255,255,255,.55)}
- .altInput{background:rgba(255,255,255,.7)}
- .altBtn.ghost{background:rgba(23,23,28,.06)}
- .altChips button{background:rgba(23,23,28,.06)}
-}
+ :root[data-appearance="light"] .altCard:hover{background:rgba(255,255,255,.85)}
+ :root[data-appearance="light"] .altEmpty{background:rgba(255,255,255,.55)}
+ :root[data-appearance="light"] .altInput{background:rgba(255,255,255,.7)}
+ :root[data-appearance="light"] .altBtn.ghost{background:rgba(23,23,28,.06)}
+ :root[data-appearance="light"] .altChips button{background:rgba(23,23,28,.06)}
+
 /* 行:正在播放高亮(同音乐 .song.playing),已听完变淡 */
 .altRow.playing{background:rgba(127,127,140,.16)}
 .altRow.playing .t{color:var(--altAccent,#8b5cf6)}
@@ -393,12 +394,12 @@ body.fullOpen #altMini,body.altPlayerOpen #player,body.altPlayerOpen #altMini{di
  #altLib{left:calc(76px + var(--sal,0px));padding-right:calc(22px + var(--sar,0px))}
  #altBottom{left:calc((76px + var(--sal,0px)) + (100vw - 76px - var(--sal,0px))/2)}
 }
-@media(max-height:520px) and (min-width:600px) and (prefers-color-scheme:light){
- #altMini,#altMini.altAbove,body.altMiniPriority #altMini{
+@media (max-height:520px) and (min-width:600px){
+ :root[data-appearance="light"] #altMini,:root[data-appearance="light"] #altMini.altAbove,:root[data-appearance="light"] body.altMiniPriority #altMini{
   background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.60));
   border-color:rgba(23,23,28,.09);color:#17171c;
   box-shadow:0 14px 36px rgba(31,34,48,.18),inset 0 1px 0 rgba(255,255,255,.9)}
- #altMini button{color:rgba(23,23,28,.92)}
+ :root[data-appearance="light"] #altMini button{color:rgba(23,23,28,.92)}
 }
 
 /* 横屏菜单只留一处:播客/有声书打开时藏音乐图标栏,只留底部菜单;
@@ -424,7 +425,7 @@ body.fullOpen #altMini,body.altPlayerOpen #player,body.altPlayerOpen #altMini{di
  #altToast{bottom:auto!important;top:14px}
 }
 
-/* ===== v20261230-1810 横屏与音乐逐项一致  =====
+/* ===== v20261230-1810 横屏与音乐逐项一致 (koh) =====
    音乐横屏:76px左图标栏(岛侧82px+--sal)+无底栏,内容 main 0 22px 96px,
    迷你条 left92+--sal/right16+--sar/bottom10/radius28/封面42,
    播放页左封面 minmax(250,340)/gap38/padding18 36±岛侧,标题25。
@@ -519,23 +520,21 @@ body.fullOpen #altMini,body.altPlayerOpen #player,body.altPlayerOpen #altMini{di
  #altPlayer .tools{grid-area:tools;justify-content:flex-start;margin-top:0;padding-top:4px;min-height:44px;align-items:center}
  #altPlayer .altSheet{grid-area:sheet;max-height:30dvh;overflow-y:auto}
 }
-@media(max-height:520px) and (min-width:600px) and (prefers-color-scheme:light){
- #altRail{background:rgba(248,248,250,.78);border-right:1px solid var(--line,rgba(23,23,28,.09))}
- #altRail .railLogo{background:rgba(23,23,28,.07);border-color:transparent;color:var(--text,#17171c);
+@media (max-height:520px) and (min-width:600px){
+ :root[data-appearance="light"] #altRail{background:rgba(248,248,250,.78);border-right:1px solid var(--line,rgba(23,23,28,.09))}
+ :root[data-appearance="light"] #altRail .railLogo{background:rgba(23,23,28,.07);border-color:transparent;color:var(--text,#17171c);
   box-shadow:0 6px 18px rgba(31,34,48,.14)}
- #altRail .altRailItem{color:rgba(23,23,28,.78)}
- #altRail .altRailItem:hover{background:rgba(23,23,28,.05);color:#17171c}
- #altRail .altRailItem.on{background:var(--altAccentSoft,rgba(139,92,246,.13));color:var(--altAccent,#8b5cf6)}
- #altMini,#altMini.altAbove,body.altMiniPriority #altMini,
- body.altLibOpen #altMini,body.altLibOpen #altMini.altAbove,
- body.altLibOpen.altMiniPriority #altMini{
+ :root[data-appearance="light"] #altRail .altRailItem{color:rgba(23,23,28,.78)}
+ :root[data-appearance="light"] #altRail .altRailItem:hover{background:rgba(23,23,28,.05);color:#17171c}
+ :root[data-appearance="light"] #altRail .altRailItem.on{background:var(--altAccentSoft,rgba(139,92,246,.13));color:var(--altAccent,#8b5cf6)}
+ :root[data-appearance="light"] #altMini,:root[data-appearance="light"] #altMini.altAbove,:root[data-appearance="light"] body.altMiniPriority #altMini,:root[data-appearance="light"] body.altLibOpen #altMini,:root[data-appearance="light"] body.altLibOpen #altMini.altAbove,:root[data-appearance="light"] body.altLibOpen.altMiniPriority #altMini{
   background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.60));color:#17171c;
   border-color:rgba(23,23,28,.09);
   box-shadow:0 18px 48px rgba(31,34,48,.18),inset 0 1px 0 rgba(255,255,255,.9)}
- #altPlayer img.big,#altPlayer .altCover.big{box-shadow:0 20px 48px rgba(20,20,30,.18)}
+ :root[data-appearance="light"] #altPlayer img.big,:root[data-appearance="light"] #altPlayer .altCover.big{box-shadow:0 20px 48px rgba(20,20,30,.18)}
 }
 
-/* ===== v20261230-1820 竖屏去掉避岛多余留白,同音乐  =====
+/* ===== v20261230-1820 竖屏去掉避岛多余留白,同音乐 (koh) =====
    此前 #altLib padding-top(14+safe) 与 .altHead padding-top(14+safe)
    把灵动岛安全区算了两次,标题比音乐低一截。竖屏改为同音乐
    #topbar:容器顶部不留白,吸顶栏 top:0 + padding-top:12+safe,
@@ -549,7 +548,7 @@ body.fullOpen #altMini,body.altPlayerOpen #player,body.altPlayerOpen #altMini{di
   padding-left:24px;padding-right:24px}
 }
 
-/* ===== v20261230-1820 电脑端白屏兜底 + 切换后侧栏对应  =====
+/* ===== v20261230-1820 电脑端白屏兜底 + 切换后侧栏对应 (koh) =====
    白屏根源:桌面 #app 被 grid!important 强制显示,boot 未完成/失败时
    只剩空壳白主区;未 show/auth 时不显示 app,boot 失败有重试(见 index)。
    切换播客/有声书后桌面侧栏品牌图标/文字/导航/统计同步对应库,
@@ -570,12 +569,12 @@ body.authOpen #app{display:none!important}
  #altLib .altTitle{display:none}
  #altLib .altHead{justify-content:flex-end}
 }
-@media(prefers-color-scheme:light){
- #auth h1{color:var(--text,#17171c)}
- #auth p{color:var(--muted,rgba(23,23,28,.6))}
-}
 
-/* ===== v20261230-1870 横屏简介不遮控制  =====
+ :root[data-appearance="light"] #auth h1{color:var(--text,#17171c)}
+ :root[data-appearance="light"] #auth p{color:var(--muted,rgba(23,23,28,.6))}
+
+
+/* ===== v20261230-1870 横屏简介不遮控制 (koh) =====
    简介只占右列 desc 行(1fr)内滚动,wrap 定高+overflow hidden,
    进度/控制/工具行永远在简介下方完整露出,不被长简介顶出屏外。 */
 @media(max-height:520px) and (min-width:600px){
@@ -594,7 +593,7 @@ body.authOpen #app{display:none!important}
  #altPlayer .descScroll{flex:1 1 auto;min-height:0;overflow-y:auto}
 }
 
-/* ===== v20261230-1880 有声书加载:封面占位渐进+骨架屏  =====
+/* ===== v20261230-1880 有声书加载:封面占位渐进+骨架屏 (koh) =====
    img 先铺同款渐变占位(不再白块),加载完淡入;骨架屏微光占位。 */
 img.covImg{background-size:cover;background-position:center}
 @keyframes covIn{from{opacity:.25}to{opacity:1}}
@@ -611,9 +610,9 @@ img.covImg.ld{animation:covIn .35s ease}
 @media(max-width:560px){.skelCov{width:60px;height:60px;border-radius:13px}.skelRowCov{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){.skel{animation:none}img.covImg.ld{animation:none}}
 
-/* ===== v20261230-1940 有声书书架三列两行横滑 :书架共用 .altSubScroll,同订阅/热门 =====
-/* ===== v20261230-1930 我的订阅同热门三列两行横滑  =====
-   1890 三排后 定版同热门推荐:2 行列向填充横滑网格
+/* ===== v20261230-1940 有声书书架三列两行横滑 (koh):书架共用 .altSubScroll,同订阅/热门 =====
+/* ===== v20261230-1930 我的订阅同热门三列两行横滑 (koh) =====
+   1890 三排后 koh 定版同热门推荐:2 行列向填充横滑网格
    (竖屏露三列+第四列露头),左右滑看全部,贴边横滑同音乐 .row
    (负边距出血到屏幕边,首卡对齐 gutter,末卡停在 gutter)。
    卡片缩小适配三排:竖屏 100 / 横屏 84 / 桌面 120,标题单行省略。 */
@@ -643,7 +642,7 @@ img.covImg.ld{animation:covIn .35s ease}
  .altSubScroll .altTile .t{font-size:14.5px}
 }
 
-/* 热门独立介绍页 v20261230-1950 :大封面+完整介绍,同音乐质感 */
+/* 热门独立介绍页 v20261230-1950 (koh):大封面+完整介绍,同音乐质感 */
 .altShowHero{display:flex;gap:18px;align-items:flex-start;margin-top:14px;padding:18px;border-radius:24px;
  background:rgba(127,127,140,.13);border:1px solid var(--line,rgba(255,255,255,.1))}
 .altShowHero img.hero,.altShowHero .altCover.hero{width:112px;height:112px;border-radius:20px;object-fit:cover;flex:0 0 auto;
@@ -660,7 +659,7 @@ img.covImg.ld{animation:covIn .35s ease}
 .altSecRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .altOrderBtn{padding:7px 14px;font-size:13px}
 
-/* ===== v20261230-1960 播放页同音乐封面效果  =====
+/* ===== v20261230-1960 播放页同音乐封面效果 (koh) =====
    同音乐 Primuse 封面页:竖屏封面全幅贴顶 58dvh、下缘 mask 渐隐,
    同一封面放大模糊(blur64/saturate175%)作背景,veil 渐变融到
    封面色 --apBg(JS 取色,同音乐 --pageBg 算法),标题沉在渐隐区,
@@ -687,14 +686,14 @@ img.covImg.ld{animation:covIn .35s ease}
 #altPlayer.toneLight .descHead>span:first-child{color:rgba(23,23,28,.58)}
 #altPlayer.toneDark .descHead .descHint{color:rgba(255,255,255,.55)}
 #altPlayer.toneLight .descHead .descHint{color:rgba(23,23,28,.52)}
-@media(prefers-color-scheme:light){
- #altPlayer{--apBg:#f4f4f6}
- #altPlayer.book{--apBg:#f6f1ea}
- .altArt img{filter:blur(64px) saturate(160%) brightness(1.08) contrast(.98)}
- .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.20) 0,transparent 22%,transparent 46%,rgba(255,255,255,.30) 72%,var(--apBg) 99%)}
- #altPlayer.toneDark .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.08) 30%,rgba(0,0,0,.14) 62%,var(--apBg) 99%)}
- #altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 30%,rgba(255,255,255,.24) 62%,var(--apBg) 99%)}
-}
+
+ :root[data-appearance="light"] #altPlayer{--apBg:#f4f4f6}
+ :root[data-appearance="light"] #altPlayer.book{--apBg:#f6f1ea}
+ :root[data-appearance="light"] .altArt img{filter:blur(64px) saturate(160%) brightness(1.08) contrast(.98)}
+ :root[data-appearance="light"] .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.20) 0,transparent 22%,transparent 46%,rgba(255,255,255,.30) 72%,var(--apBg) 99%)}
+ :root[data-appearance="light"] #altPlayer.toneDark .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.08) 30%,rgba(0,0,0,.14) 62%,var(--apBg) 99%)}
+ :root[data-appearance="light"] #altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 30%,rgba(255,255,255,.24) 62%,var(--apBg) 99%)}
+
 /* 竖屏:全幅封面贴顶,标题沉渐隐区,控制簇沉底(同音乐) */
 @media(max-width:1023px) and (orientation:portrait){
  #altPlayer{padding:0;overflow:hidden}
@@ -729,11 +728,11 @@ img.covImg.ld{animation:covIn .35s ease}
  #altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.10) 34%,rgba(10,10,12,.24) 47%,rgba(10,10,12,.76) 57%,var(--apBg) 66%)}
  #altPlayer.toneDark .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.08) 34%,rgba(10,10,12,.34) 47%,rgba(10,10,12,.82) 57%,var(--apBg) 66%)}
 }
-@media(max-width:1023px) and (orientation:portrait) and (prefers-color-scheme:light){
- #altPlayer .altSheet{background:rgba(255,255,255,.78)}
- .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 34%,rgba(244,244,246,.42) 47%,rgba(244,244,246,.82) 57%,var(--apBg) 66%)}
- #altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 34%,rgba(244,244,246,.42) 47%,rgba(244,244,246,.82) 57%,var(--apBg) 66%)}
- #altPlayer.toneDark .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.06) 34%,rgba(244,244,246,.20) 47%,rgba(244,244,246,.74) 57%,var(--apBg) 66%)}
+@media (max-width:1023px) and (orientation:portrait){
+ :root[data-appearance="light"] #altPlayer .altSheet{background:rgba(255,255,255,.78)}
+ :root[data-appearance="light"] .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 34%,rgba(244,244,246,.42) 47%,rgba(244,244,246,.82) 57%,var(--apBg) 66%)}
+ :root[data-appearance="light"] #altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.18) 34%,rgba(244,244,246,.42) 47%,rgba(244,244,246,.82) 57%,var(--apBg) 66%)}
+ :root[data-appearance="light"] #altPlayer.toneDark .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.06) 34%,rgba(244,244,246,.20) 47%,rgba(244,244,246,.74) 57%,var(--apBg) 66%)}
 }
 /* 横屏/桌面:整页压模糊封面,文字跟封面明暗走(同音乐) */
 @media(max-height:520px) and (min-width:600px),(min-width:1024px) and (min-height:521px){
@@ -747,7 +746,7 @@ img.covImg.ld{animation:covIn .35s ease}
  #altPlayer.toneLight .altSheet{background:rgba(255,255,255,.55)}
 }
 
-/* ===== v20261230-1970 封面/简介切换紫闪修 + 标题下移贴进度  =====
+/* ===== v20261230-1970 封面/简介切换紫闪修 + 标题下移贴进度 (koh) =====
    紫闪:切换改原地翻显隐(JS toggleAltDesc),不再整页重建;
    已打开时重渲染不重跑 altUp 入场动画;封面 img 占位不再露
    渐变色块(紫),改融底色 --apBg;切换只淡入不位移。 */
@@ -776,11 +775,11 @@ img.covImg.ld{animation:covIn .35s ease}
    --altAccent 由 JS 从当前封面取色,无封面回退紫/橙 */
 #altBottom button.on{background:linear-gradient(180deg,var(--altAccentSoft,rgba(139,92,246,.16)),rgba(10,12,20,.55));
  border-color:var(--altAccentSoft,rgba(139,92,246,.16))}
-@media(prefers-color-scheme:light){
- #altBottom button.on{background:linear-gradient(180deg,var(--altAccentSoft,rgba(139,92,246,.16)),rgba(255,255,255,.35));
-  border-color:var(--altAccentSoft,rgba(139,92,246,.16))}}
 
-/* ===== v20261230-1980 横屏播放页排版利用空间  =====
+ :root[data-appearance="light"] #altBottom button.on{background:linear-gradient(180deg,var(--altAccentSoft,rgba(139,92,246,.16)),rgba(255,255,255,.35));
+  border-color:var(--altAccentSoft,rgba(139,92,246,.16))}
+
+/* ===== v20261230-1980 横屏播放页排版利用空间 (koh) =====
    此前右列内容挤在上半:标题单行截断、控制簇左聚、工具胶囊
    换行孤行(单集掉第二行),右下大片空。横屏改:标题两行、
    简介常驻右列中段(1fr 内滚动填满,不用点封面才看)、
@@ -836,7 +835,7 @@ img.covImg.ld{animation:covIn .35s ease}
  #altPlayer.book .coverZone .pt{align-self:end}
 }
 
-/* ===== v20261230-1990 播客/有声书播放发热降模糊  =====
+/* ===== v20261230-1990 播客/有声书播放发热降模糊 (koh) =====
    根因:1960 播放页同音乐封面效果把全屏 blur(64px) 加了回来
    (音乐早在 v0130 因发热降到 40、桌面 14),124% 全屏大图
    高斯模糊+veil+前景封面叠三层,进度每秒刷新整屏重合成;
@@ -848,8 +847,8 @@ img.covImg.ld{animation:covIn .35s ease}
 .altArt{contain:paint}
 .altArt img{inset:-6%;width:112%;height:112%;
  filter:blur(22px) saturate(150%) brightness(.58) contrast(1.04)}
-@media(prefers-color-scheme:light){
- .altArt img{filter:blur(22px) saturate(140%) brightness(1.08) contrast(.98)}}
+
+ :root[data-appearance="light"] .altArt img{filter:blur(22px) saturate(140%) brightness(1.08) contrast(.98)}
 #altMini{backdrop-filter:blur(16px) saturate(150%);
  -webkit-backdrop-filter:blur(16px) saturate(150%)}
 #altBottom{backdrop-filter:blur(16px) saturate(145%) brightness(1.08);
@@ -872,7 +871,7 @@ img.covImg.ld{animation:covIn .35s ease}
 #altPlayer .wrap{min-width:0}
 @media(pointer:coarse){.altInput{font-size:16px!important}}
 
-/* ===== v20261230-2010 电脑首页->播放页瑕疵修  =====
+/* ===== v20261230-2010 电脑首页->播放页瑕疵修 (koh) =====
    桌面入场此前 altUp opacity 0->1+下移46px:淡入中首页透过
    半透明播放层露出来,像没盖严。桌面改不透明入场(只轻微
    上浮,不透首页);手机竖屏保留原 altUp。 */
@@ -883,7 +882,7 @@ img.covImg.ld{animation:covIn .35s ease}
 @keyframes altUpDesk{from{opacity:1;transform:translateY(18px) scale(.995)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#altPlayer.show{animation:none}}
 
-/* ===== v20261230-2020 电脑拖拽关闭卡半截修 (视频帧) =====
+/* ===== v20261230-2020 电脑拖拽关闭卡半截修 (koh 视频帧) =====
    拖/关期间关掉整页背景模糊与常驻毛玻璃(同音乐 fullDragging),
    transform 合成不再逐帧重算 blur,老 Mac 不堵主线程。 */
 #altPlayer.altDragging{will-change:transform,opacity}
@@ -893,6 +892,181 @@ body:has(#altPlayer.altDragging) #altBottom,
 body:has(#altPlayer.altDragging) #altRail{
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* v20261230-2080 全局黑白主色同步:横屏左栏品牌此前漏改钢青 */
+/* v20261230-2080 全局黑白主色同步(koh):横屏左栏品牌此前漏改钢青 */
 #altRail .railLogo{color:#f5f5f5;background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.42)}
-@media(prefers-color-scheme:light){#altRail .railLogo{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.10);color:#111;box-shadow:0 8px 22px rgba(0,0,0,.10)}}
+:root[data-appearance="light"] #altRail .railLogo{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.10);color:#111;box-shadow:0 8px 22px rgba(0,0,0,.10)}
+
+/* ===== v20270101-0300 桌面播客播放页卡顿/透底修 (koh) =====
+   根因:全屏封面 CSS blur(22px) 实时滤镜+veil+前景封面三层,
+   鼠标 hover/进度整秒刷新触发整屏重合成,2015 Mac 卡;
+   桌面鼠标在封面区按下移动误触发下滑拖拽关闭,opacity 降到
+   .55 播放层半透明透出单集列表。改:背景改 JS 预模糊小图
+   静态贴图(CSS filter 全关),播放层恒不透明,拖拽只认触摸/笔,
+   弹层桌面去 backdrop-filter 改实色。 */
+#altPlayer{opacity:1;background:var(--apBg,#0d0c10)}
+.altArt{contain:layout paint;pointer-events:none}
+.altArt img{filter:none!important;opacity:.58;transform:translateZ(0);will-change:auto}
+:root[data-appearance="light"] .altArt img{opacity:.5}
+@media(min-width:1024px){
+ #altPlayer .altSheet{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(24,24,30,.94)}
+ #altPlayer.toneLight .altSheet{background:rgba(255,255,255,.94)}
+ .altRow,.altCard{transition:none}
+}
+
+/* v0300 返回按钮:详情/单集/章节/播放页明显返回,不被顶栏盖 */
+.altBack{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:8;
+ display:inline-flex;align-items:center;gap:2px;margin:10px 0 2px;
+ padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--line,rgba(127,127,140,.25));
+ background:rgba(28,28,36,.92);color:#f5f5f7;font-size:15px;font-weight:700;cursor:pointer;
+ box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.altBack:active{transform:scale(.97)}
+:root[data-appearance="light"] .altBack{background:rgba(255,255,255,.94);color:#17171c}
+#altPlayer .altPlayerBack{position:absolute;z-index:9;
+ top:calc(14px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));
+ display:inline-flex;align-items:center;gap:2px;padding:9px 16px 9px 12px;
+ border-radius:999px;border:1px solid var(--apLine);background:rgba(20,20,26,.55);
+ color:var(--apText);font-size:15px;font-weight:700;cursor:pointer}
+#altPlayer.toneLight .altPlayerBack{background:rgba(255,255,255,.6)}
+@media(max-width:1023px) and (orientation:portrait){
+ #altPlayer .altPlayerBack{top:calc(12px + env(safe-area-inset-top))}}
+
+#altPlayer{user-select:none;-webkit-user-select:none}
+/* v0300 双滚动条修:播客/有声书库与播放页打开时锁外层 body,
+   只留 altLib 一层滚;桌面播放页定高不滚(简介内滚) */
+html:has(body.altLibOpen),body.altLibOpen,body.altPlayerOpen{
+ overflow:hidden!important;height:100dvh;overscroll-behavior:none}
+#altLib{scrollbar-width:thin}
+@media(min-width:1024px) and (min-height:521px){
+ #altPlayer{overflow:hidden}
+ #altPlayer .wrap{height:100%;min-height:0;overflow:hidden}}
+
+/* v0400 返回胶囊避让顶栏:吸顶位置在库切换/标题/账号下方,不重叠 */
+.altBack{top:calc(62px + env(safe-area-inset-top))}
+@media(max-height:520px) and (min-width:600px){.altBack{top:52px}}
+@media(min-width:1024px) and (min-height:521px){.altBack{top:68px}}
+
+/* v0500 手机播放页去返回钮(下滑手势关闭,桌面保留);背景封面更糊更暗更柔 */
+@media(max-width:1023px){#altPlayer .altPlayerBack{display:none!important}}
+.altArt img{opacity:.40!important}
+.altVeil{background:linear-gradient(180deg,rgba(0,0,0,.34) 0,rgba(0,0,0,.20) 30%,rgba(0,0,0,.26) 62%,var(--apBg) 99%)!important}
+#altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.46) 0,rgba(255,255,255,.30) 30%,rgba(255,255,255,.36) 62%,var(--apBg) 99%)!important}
+:root[data-appearance="light"] .altArt img{opacity:.52!important}
+
+/* v20270101-0600 手机播客/有声书播放页对标音乐(koh):此前封面原图
+   全幅铺满上半屏,播客封面文字图案全露显乱,只底部糊。改:背景只剩
+   强模糊色调(JS 48px 预模糊+压暗),封面改居中圆角卡,下缘渐变遮罩
+   融入背景,标题/控件区干净。 */
+.altArt img{opacity:.52!important}
+:root[data-appearance="light"] .altArt img{opacity:.46!important}
+.altVeil{background:linear-gradient(180deg,rgba(0,0,0,.26) 0,rgba(0,0,0,.16) 34%,rgba(0,0,0,.24) 62%,var(--apBg) 98%)!important}
+#altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(255,255,255,.52) 0,rgba(255,255,255,.40) 34%,rgba(255,255,255,.46) 62%,var(--apBg) 98%)!important}
+@media(max-width:1023px) and (orientation:portrait){
+ #altPlayer{padding:calc(14px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom))}
+ #altPlayer .wrap{padding:0 24px}
+ #altPlayer .coverZone{flex:1 1 auto;min-height:0;justify-content:flex-start}
+ #altPlayer img.big,#altPlayer .altCover.big{width:min(74vw,320px,44dvh);height:auto;aspect-ratio:1;
+  object-fit:cover;object-position:center;border-radius:24px;margin:26px auto 0;
+  box-shadow:0 28px 64px rgba(0,0,0,.45);
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 88%,rgba(0,0,0,.72) 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 88%,rgba(0,0,0,.72) 100%)}
+ #altPlayer .coverZone .pt{margin:auto 0 0}
+ #altPlayer .psRow{padding:4px 0 0}
+ #altSeek{width:100%;margin:auto 0 0!important}
+ #altPlayer .times{padding:2px 0 0}
+ #altPlayer .ctrls{padding:4px 0 0}
+ #altPlayer .tools{padding:2px 0 calc(6px + env(safe-area-inset-bottom)*.4)}
+ #altPlayer .altSheet{left:24px;right:24px}
+ #altPlayer .descView{padding:calc(26px + env(safe-area-inset-top)) 0 0}
+}
+@media(max-height:520px) and (min-width:600px),(min-width:1024px) and (min-height:521px){
+ .altArt img{opacity:.30!important}
+}
+
+/* v0600b CORS回退根因修:远程播客封面多无CORS,预模糊canvas失败回退
+   原图,但 .altArt img{filter:none!important} 把回退blur也关了,原图
+   铺满显乱。rawBlur 强制强模糊+放大裁边。竖屏恒深底白字(同音乐)。 */
+.altArt img.rawBlur{filter:blur(64px) saturate(150%) brightness(.5)!important;transform:scale(1.35)}
+@media(max-width:1023px) and (orientation:portrait){
+ #altPlayer{--apText:#f5f5f7;--apMuted:rgba(245,245,247,.62);--apLine:rgba(255,255,255,.16);
+  --apChip:rgba(255,255,255,.09);--apOnBg:#f5f5f7;--apOnText:#151519}
+ #altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.26) 0,rgba(0,0,0,.16) 34%,rgba(0,0,0,.24) 62%,var(--apBg) 98%)!important}
+}
+
+/* v0600c 详情页返回胶囊低调化(koh):半透明毛玻璃融入背景,细边框小一号 */
+.altBack{padding:6px 13px 6px 10px;font-size:13.5px;font-weight:600;
+ background:rgba(28,28,36,.42);border:1px solid rgba(255,255,255,.14);
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:0 4px 16px rgba(0,0,0,.14)}
+
+ :root[data-appearance="light"] .altBack{background:rgba(255,255,255,.45);border-color:rgba(20,20,30,.09);
+  box-shadow:0 4px 16px rgba(20,20,30,.08)}
+#altPlayer .altPlayerBack{padding:6px 13px 6px 10px;font-size:13.5px;font-weight:600;
+ background:rgba(20,20,26,.32);border:1px solid rgba(255,255,255,.16);
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+
+/* v20270101-0800 手机播客/有声书播放页严格对标音乐版(koh):
+   v0600 封面缩卡+标题沉底留大片空白,竖屏强制白字压浅色底
+   控件被冲淡。恢复音乐版:封面全幅贴顶58dvh下缘mask渐隐,
+   标题-20沉入渐隐区,进度margin:auto沉底,veil同音乐融到
+   --apBg;文字跟系统深浅(浅色深字/深色白字),不强制白字。 */
+@media(max-width:1023px) and (orientation:portrait){
+ #altPlayer{padding:0;overflow:hidden}
+ #altPlayer .wrap{max-width:none;height:100dvh;min-height:0;padding:0;
+  display:flex;flex-direction:column}
+ #altPlayer .coverZone{flex:none;display:flex;flex-direction:column;justify-content:flex-start}
+ #altPlayer img.big,#altPlayer .altCover.big{width:100%;height:58dvh;
+  aspect-ratio:auto;object-fit:cover;object-position:center 38%;
+  border-radius:0;margin:0;box-shadow:none;font-size:64px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 66%,rgba(0,0,0,.55) 84%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 66%,rgba(0,0,0,.55) 84%,transparent 100%)}
+ #altPlayer .coverZone .pt{margin:-20px 24px 0;font-size:23px;position:relative;z-index:2}
+ #altPlayer .psRow{padding:4px 24px 0}
+ #altSeek{width:calc(100% - 48px);margin:auto 24px 0!important}
+ #altPlayer .times{padding:2px 24px 0}
+ #altPlayer .ctrls{padding:4px 18px 0}
+ #altPlayer .tools{margin-top:10px;padding:2px 24px calc(10px + env(safe-area-inset-bottom)*.4)}
+ #altPlayer .descView{padding:calc(30px + env(safe-area-inset-top)) 24px 0}
+ .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.10) 0,transparent 22%,transparent 46%,rgba(0,0,0,.34) 72%,var(--apBg) 99%)!important}
+ #altPlayer.toneLight .altVeil{background:linear-gradient(180deg,rgba(0,0,0,.10) 0,transparent 22%,transparent 46%,rgba(0,0,0,.34) 72%,var(--apBg) 99%)!important}
+}
+@media (max-width:1023px) and (orientation:portrait){
+ :root[data-appearance="light"] #altPlayer{--apText:#17171c;--apMuted:rgba(23,23,28,.62);--apLine:rgba(23,23,28,.16);
+  --apChip:rgba(23,23,28,.07);--apOnBg:#17171c;--apOnText:#fff}
+ :root[data-appearance="light"] .altVeil,:root[data-appearance="light"] #altPlayer.toneLight .altVeil,:root[data-appearance="light"] #altPlayer.toneDark .altVeil{
+  background:linear-gradient(180deg,rgba(255,255,255,.20) 0,transparent 22%,transparent 46%,rgba(255,255,255,.30) 72%,var(--apBg) 99%)!important}
+ :root[data-appearance="light"] .altArt img.rawBlur{filter:blur(64px) saturate(140%) brightness(1.02)!important}
+ :root[data-appearance="light"] #altPlayer .grab{background:rgba(23,23,28,.35)}
+}
+/* 三端控件对比:工具胶囊底色/边框加重,侧键不发灰 */
+#altPlayer .tools button{background:var(--apChip);border-color:var(--apLine);font-weight:700}
+#altPlayer .ctrls .side{color:var(--apMuted)}
+/* v0800b 横屏/桌面浅色同理:文字跟系统走,不因封面深就白字压浅底 */
+
+ :root[data-appearance="light"] #altPlayer,:root[data-appearance="light"] #altPlayer.toneDark,:root[data-appearance="light"] #altPlayer.toneLight{
+  --apText:#17171c;--apMuted:rgba(23,23,28,.62);--apLine:rgba(23,23,28,.16);
+  --apChip:rgba(23,23,28,.07);--apOnBg:#17171c;--apOnText:#fff}
+ :root[data-appearance="light"] .altVeil,:root[data-appearance="light"] #altPlayer.toneLight .altVeil,:root[data-appearance="light"] #altPlayer.toneDark .altVeil{
+  background:linear-gradient(180deg,rgba(255,255,255,.20) 0,transparent 22%,transparent 46%,rgba(255,255,255,.30) 72%,var(--apBg) 99%)!important}
+ :root[data-appearance="light"] .altArt img.rawBlur{filter:blur(64px) saturate(140%) brightness(1.02)!important}
+ :root[data-appearance="light"] #altPlayer .descScroll{color:rgba(23,23,28,.82)}
+ :root[data-appearance="light"] #altPlayer .descHead>span:first-child{color:rgba(23,23,28,.58)}
+
+
+ :root[data-appearance="light"] .altArt{background:var(--apBg,#f4f4f6)}
+ :root[data-appearance="light"] .altArt img{opacity:.46!important}
+
+
+/* v20270101-1600 简介页半透明罩层(koh方案,同歌词页):简介打开时静态
+   半透明色压住背景细节衬清文字,合成层纯色渐变几乎零成本不发热;
+   底部渐隐保控件对比。深封面压暗罩白字,浅封面/浅色系统提亮罩深字。三端同步。 */
+.altShade{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s ease;
+ background:linear-gradient(180deg,rgba(8,8,12,.60) 0%,rgba(8,8,12,.56) 52%,rgba(8,8,12,.34) 80%,rgba(8,8,12,0) 100%)}
+#altPlayer.toneLight .altShade{background:linear-gradient(180deg,rgba(250,250,252,.64) 0%,rgba(250,250,252,.60) 52%,rgba(250,250,252,.36) 80%,rgba(250,250,252,0) 100%)}
+#altPlayer.descOpen .altShade{opacity:1}
+
+ :root[data-appearance="light"] .altShade,:root[data-appearance="light"] #altPlayer.toneDark .altShade{background:linear-gradient(180deg,rgba(250,250,252,.64) 0%,rgba(250,250,252,.60) 52%,rgba(250,250,252,.36) 80%,rgba(250,250,252,0) 100%)}
+
+
+#altLib,#altPlayer,#altPlayer .altSheet,#altPlayer .descScroll,#libMenu,
+.altSheet,.altMenu{overscroll-behavior:contain!important}
+body:has(#altPlayer.show),body:has(.altSheet.show){overflow:hidden!important;overscroll-behavior:none}
