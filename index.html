@@ -40,7 +40,20 @@ document.addEventListener('DOMContentLoaded',function(){window.applyAppearance(w
 })();
 </script>
 <style>html.appearanceAnim body,html.appearanceAnim body *:not(img):not(video){transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease!important}
-#mAppearance .apIco{transition:transform .35s ease}#mAppearance:active .apIco{transform:rotate(40deg) scale(.9)}#calSheet{position:fixed;inset:0;z-index:120;display:none;place-items:end center;background:rgba(0,0,0,.35)}#calSheet.open{display:grid}#calCard{width:min(520px,94vw);margin-bottom:calc(18px + env(safe-area-inset-bottom));padding:18px;border-radius:24px}#calVal{min-width:64px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}#fCalBtn{display:grid;place-items:center}#fCalBtn .lineIco{width:21px;height:21px}@media(min-width:1024px){#calSheet{place-items:center}#calCard{margin-bottom:0}}</style>
+#mAppearance .apIco{transition:transform .35s ease}#mAppearance:active .apIco{transform:rotate(40deg) scale(.9)}/* 歌词校正胶囊条 v20270101-3100(koh):点时钟底部浮出毛玻璃胶囊,实时看歌词偏移,点外面收起 */
+#calBar{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.96);z-index:140;display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px;background:rgba(28,28,34,.55);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18);opacity:0;pointer-events:none;transition:opacity .28s ease,transform .34s cubic-bezier(.2,.9,.25,1.15);max-width:96vw}
+#calBar.open{opacity:1;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+#calBar .calLab{font-size:12px;font-weight:700;opacity:.65;padding:0 6px 0 10px;white-space:nowrap}
+#calBar button{border:0;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;padding:9px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+#calBar button:hover{background:rgba(255,255,255,.14)}#calBar button:active{transform:scale(.92);background:rgba(255,255,255,.22)}
+#calVal{min-width:58px;text-align:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:var(--coverAccent,#fff)}
+#fCalBtn{display:grid;place-items:center}#fCalBtn .lineIco{width:21px;height:21px}
+#fCalBtn.on{color:var(--coverAccent,#fff)}
+:root[data-appearance="light"] #calBar{background:rgba(255,255,255,.62);border-color:rgba(23,23,28,.10);box-shadow:0 18px 44px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.7);color:var(--text)}
+:root[data-appearance="light"] #calBar button:hover{background:rgba(23,23,28,.08)}
+@media(max-height:500px){#calBar{bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media(min-width:1024px){#calBar{bottom:calc(104px + env(safe-area-inset-bottom))}}
+</style>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--accent:#fa2d48;--accentSoft:rgba(250,45,72,.18);--glow:rgba(250,45,72,.42);
@@ -3457,7 +3470,7 @@ body.lyrFocus #lyrShade{opacity:1}
 <button id="mOnboard"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm1 5h-2v6h2V8Zm0 8h-2v2h2v-2Z"/></svg>新手引导</button>
 <button id="mInstall"><svg class="ico" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>添加到桌面</button>
 <button id="mAppearance" onclick="cycleAppearance()"><svg class="ico apIco" data-m="auto" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 1 0-16z"/></svg><svg class="ico apIco" data-m="light" viewBox="0 0 24 24" style="display:none"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="ico apIco" data-m="dark" viewBox="0 0 24 24" style="display:none"><path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a.7.7 0 0 0-.9-.9 10 10 0 1 0 12.4 12.4.7.7 0 0 0-.9-.9z"/></svg><span class="apLabel">外观 · 跟随系统</span></button>
-<button id="mLogout"><svg class="ico" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z"/></svg>退出登录</button><div id="verTag">版本 v0.3.0</div></div>
+<button id="mLogout"><svg class="ico" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z"/></svg>退出登录</button><div id="verTag">版本 v0.3.1</div></div>
 
 <main>
 <div class="tabs" id="tabs">
@@ -3536,7 +3549,7 @@ body.lyrFocus #lyrShade{opacity:1}
 </div></div>
 <div id="lyrics"></div>
 </div></div>
-<div id="calSheet"><div id="calCard" class="glass"><div class="sheetHead"><h3>歌词校正</h3><button class="sheetClose" id="calClose" aria-label="关闭">✕</button></div><div class="sub">这首歌单独保存（按你的账号），歌词慢了点 +，快了点 −</div><div class="lyrCal"><button class="ghost" data-cal2="-0.5">−0.5s</button><button class="ghost" data-cal2="-0.1">−0.1</button><span id="calVal">0.0s</span><button class="ghost" data-cal2="0.1">+0.1</button><button class="ghost" data-cal2="0.5">+0.5s</button><button class="ghost" id="calReset">归零</button></div></div></div>
+<div id="calBar" role="group" aria-label="歌词校正"><span class="calLab">歌词</span><button data-cal2="-0.5" title="歌词提前">−0.5</button><button data-cal2="-0.1">−0.1</button><span id="calVal">0.0s</span><button data-cal2="0.1">+0.1</button><button data-cal2="0.5" title="歌词延后">+0.5</button><button id="calReset">归零</button></div>
 <div id="edit"><div id="editCard" class="glass">
 <div class="sheetHead"><h3>编辑歌曲</h3><button class="sheetClose" id="eCloseTop" aria-label="关闭编辑">✕</button></div><div class="sub" id="editSub"></div>
 <label>歌名</label><input id="eTitle">
@@ -5297,7 +5310,7 @@ function _finishClose(){
     });
   });
 }
-function closeFull(fromDy){
+function closeFull(fromDy){if(window.closeCalBar)closeCalBar();
   if(_fullClosing||!document.body.classList.contains('fullOpen'))return;
   _fullClosing=true;_fullCloseAt=Date.now();
   document.body.classList.remove('fullDragging');
@@ -5478,9 +5491,10 @@ document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{
       body:JSON.stringify({id:editTrack.id,offset:_offCache[editTrack.id]})}).catch(()=>{})}
 });
 $('eCalReset').onclick=()=>{if(editTrack&&queue[qi]&&editTrack.id===queue[qi].id)setLyrOffset(0,true)};
-$('fCalBtn').onclick=e=>{e.stopPropagation();$('calVal').textContent=fmtOff(lyrOffset);$('calSheet').classList.add('open')};
-$('calClose').onclick=()=>$('calSheet').classList.remove('open');
-$('calSheet').onclick=e=>{if(e.target.id==='calSheet')$('calSheet').classList.remove('open')};
+function closeCalBar(){$('calBar').classList.remove('open');$('fCalBtn').classList.remove('on')}
+$('fCalBtn').onclick=e=>{e.stopPropagation();$('calVal').textContent=fmtOff(lyrOffset);const b=$('calBar');b.classList.toggle('open');$('fCalBtn').classList.toggle('on',b.classList.contains('open'))};
+document.addEventListener('pointerdown',e=>{const b=$('calBar');if(b.classList.contains('open')&&!b.contains(e.target)&&e.target.id!=='fCalBtn'&&!$('fCalBtn').contains(e.target))closeCalBar()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCalBar()});
 document.querySelectorAll('[data-cal2]').forEach(b=>b.onclick=()=>{setLyrOffset(lyrOffset+ +b.dataset.cal2,true);$('calVal').textContent=fmtOff(lyrOffset)});
 $('calReset').onclick=()=>{setLyrOffset(0,true);$('calVal').textContent=fmtOff(0)};
 

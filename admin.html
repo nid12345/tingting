@@ -258,6 +258,13 @@ header .avatarBtn:hover{border-color:rgba(255,255,255,.42)}
 <p class="muted" id="scanInfo"></p>
 <div class="row"><button class="primary" id="rescan">重新扫描曲库</button><span class="muted" id="scanMsg"></span></div></section>
 
+<section class="card"><h2>版本升级</h2>
+<div class="row"><span>当前版本 <b id="updCur">—</b></span><span class="muted" id="updLatest"></span>
+<button id="updCheck">检查更新</button><button class="primary" id="updApply" style="display:none">一键升级</button></div>
+<p class="muted" id="updMsg">升级只从 GitHub 官方仓库下载，自动备份当前版与数据，失败自动回滚；账号/曲库配置不覆盖。</p>
+<pre id="updNotes" style="display:none;white-space:pre-wrap;max-height:220px;overflow:auto" class="muted"></pre>
+<div id="updBarWrap" style="display:none;height:8px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden"><div id="updBar" style="height:100%;width:0;background:#888;transition:width .4s"></div></div></section>
+
 <section class="card"><h2>邀请码</h2>
 <div class="row"><label class="muted">有效期</label><select id="days"><option value="7">7 天</option><option value="30" selected>30 天</option><option value="90">90 天</option><option value="0">永久</option></select>
 <label class="muted">可用次数</label><select id="times"><option>1</option><option>3</option><option>5</option><option>10</option></select>
@@ -278,7 +285,7 @@ async function load(){
   const me=await api('/api/me');
   if(!me.user){$('login').style.display='grid';return}
   if(!me.admin){document.body.innerHTML='<main><div class="card">仅管理员可进后台。<a href="/">回播放器</a></div></main>';return}
-  $('app').style.display='';$('who').textContent=me.user;$('userBtn').textContent=(me.user||'听').slice(0,1).toUpperCase();
+  $('app').style.display='';if(me.version)$('updCur').textContent='v'+me.version;$('who').textContent=me.user;$('userBtn').textContent=(me.user||'听').slice(0,1).toUpperCase();
   const d=await api('/api/admin/overview');
   const s=d.stats;
   $('stats').innerHTML=[['歌曲',s.tracks],['可播',s.playable],['歌手',s.artists],['专辑',s.albums],['用户',d.users.length],['曲库体积',s.sizeGB+' GB']]
@@ -320,6 +327,20 @@ $('mkInvite').onclick=async()=>{
   const t='听听 '+location.origin+' 打开点注册，邀请码：'+j.invite.code;
   try{await navigator.clipboard.writeText(t);$('inviteMsg').textContent='已生成并复制：'+j.invite.code}catch(e){$('inviteMsg').textContent='已生成：'+j.invite.code}
   load()};
+
+async function updPoll(){try{const s=await api('/api/admin/update/status');
+ if(s.phase&&s.phase!=='idle'){$('updBarWrap').style.display='';$('updBar').style.width=(s.pct||0)+'%';$('updMsg').textContent=s.msg||''}
+ if(s.phase==='done'||s.phase==='error'){$('updApply').disabled=false;return}
+ if(s.phase&&s.phase!=='idle')setTimeout(updPoll,1200)}catch(e){setTimeout(updPoll,2500)}}
+$('updCheck').onclick=async()=>{$('updMsg').textContent='检查中…';try{
+ const j=await api('/api/admin/update/check');$('updCur').textContent='v'+j.current;
+ $('updLatest').textContent='最新 v'+j.latest;
+ $('updMsg').textContent=j.hasUpdate?('发现新版 v'+j.latest+'，可一键升级'):'已是最新版';
+ $('updApply').style.display=j.hasUpdate?'':'none';
+ if(j.notes){$('updNotes').style.display='';$('updNotes').textContent=j.notes}
+ }catch(e){$('updMsg').textContent=e.message}};
+$('updApply').onclick=async()=>{if(!confirm('确认一键升级？会自动备份，升级中服务会重启一次。'))return;
+ $('updApply').disabled=true;await api('/api/admin/update/apply',{method:'POST'}).catch(e=>alert(e.message));updPoll()};
 $('rescan').onclick=async()=>{await api('/api/admin/rescan',{method:'POST'});$('scanMsg').textContent='已开始后台扫描…';setTimeout(load,3000)};
 load().catch(e=>{document.body.innerHTML='<main><div class="card">加载失败：'+esc(e.message)+'</div></main>'});
 </script></body></html>

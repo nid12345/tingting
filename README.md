@@ -200,3 +200,7 @@ MUSIC_DIR=/data/music BOOKS_DIR=/data/books PORT=8080 BINDS=192.168.1.10 python3
 ## License
 
 MIT，见 `LICENSE`。
+
+## 一键升级
+
+管理员后台「版本升级」可检查 GitHub 最新 Release 并一键升级：自动备份当前程序与 `data.json` 副本、校验升级包、只替换程序文件（不覆盖 `data.json` / `config.json` / 曲库）、重启服务，失败自动回滚。本地路径等配置可写在程序目录 `config.json`（`music_dir` / `books_dir` / `port` / `binds` / `data_dir`），升级不会覆盖。Docker 部署建议用 `docker compose pull` 更新镜像，一键升级在容器内替换文件重启容器后会还原。

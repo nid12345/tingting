@@ -6,6 +6,10 @@ try:
     import lyrics_online
 except Exception:
     lyrics_online = None
+try:
+    import updater as updater_mod
+except Exception:
+    updater_mod = None
 import xml.etree.ElementTree as ET
 try:
     import smb2 as smb2_mod
@@ -15,11 +19,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-MUSIC = os.environ.get("MUSIC_DIR", os.path.join(BASE, "music"))
-BOOKS_DIR = os.environ.get("BOOKS_DIR", os.path.join(BASE, "books"))
-PORT = int(os.environ.get("PORT", "28884"))
-BINDS = os.environ.get("BINDS", "0.0.0.0").split(",")
-DATA_DIR = os.environ.get("DATA_DIR", BASE)
+# 本地配置 config.json(升级永不覆盖):music_dir/books_dir/port/binds/data_dir
+def _cfg():
+    try:
+        with open(os.path.join(BASE,"config.json"),encoding="utf-8") as f: return json.load(f)
+    except Exception: return {}
+_CFG=_cfg()
+def _opt(env,key,default): return os.environ.get(env) or _CFG.get(key) or default
+MUSIC = _opt("MUSIC_DIR","music_dir",os.path.join(BASE, "music"))
+BOOKS_DIR = _opt("BOOKS_DIR","books_dir",os.path.join(BASE, "books"))
+PORT = int(_opt("PORT","port","28884"))
+BINDS = str(_opt("BINDS","binds","0.0.0.0")).split(",")
+DATA_DIR = _opt("DATA_DIR","data_dir",BASE)
 os.makedirs(DATA_DIR, exist_ok=True)
 DATA_F = os.path.join(DATA_DIR, "data.json")
 INDEX_F = os.path.join(DATA_DIR, "index.json")
@@ -1475,9 +1486,20 @@ class H(BaseHTTPRequestHandler):
                             "needSetup": not data["users"], "tracks": len(index["tracks"]),
                             "onboard": bool(name and data["users"].get(name, {}).get("onboard", True)),
                             "appearance": data.get("appearance", {}).get(name) if name else None,
+                            "version": updater_mod.CURRENT if updater_mod else None,
                             "indexTs": index["ts"]}); return
         name = self.need_user()
         if not name: return
+        if path in ("/api/admin/update/check","/api/admin/update/status"):
+            if not self.is_admin(name):
+                self.send_json({"error":"仅管理员"},403); return
+            if not updater_mod:
+                self.send_json({"error":"升级模块缺失"},500); return
+            if path.endswith("/status"):
+                self.send_json(updater_mod.status()); return
+            try: self.send_json(updater_mod.check())
+            except Exception as e: self.send_json({"error":"检查失败: "+str(e)},502)
+            return
         if path == "/api/sync/state":
             with sync_lock:
                 st = sync_states.get(name)
@@ -2415,6 +2437,12 @@ class H(BaseHTTPRequestHandler):
                 save_json(DATA_F, data)
             threading.Thread(target=scan, daemon=True).start()
             self.send_json({"ok": True, "source": source_public(src)}); return
+        if path == "/api/admin/update/apply":
+            if not data["users"].get(name, {}).get("admin"):
+                self.send_json({"error": "仅管理员"}, 403); return
+            if not updater_mod:
+                self.send_json({"error": "升级模块缺失"}, 500); return
+            self.send_json(updater_mod.apply_async(BASE, DATA_F)); return
         if path == "/api/admin/rescan":
             if not data["users"].get(name, {}).get("admin"):
                 self.send_json({"error": "仅管理员"}, 403); return
